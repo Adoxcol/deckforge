@@ -246,6 +246,9 @@ impl MediaStore {
             if bytes.len() > MAX_BYTES {
                 return Err("A frame is larger than 8 MB.".into());
             }
+            if packed.len().saturating_add(4).saturating_add(bytes.len()) > MAX_BYTES {
+                return Err("Animation is larger than 8 MB. Use fewer or smaller frames.".into());
+            }
             packed.extend_from_slice(&(bytes.len() as u32).to_le_bytes());
             packed.extend_from_slice(&bytes);
         }
@@ -954,6 +957,17 @@ mod tests {
         assert!(store.stage_bytes("photo", "photo.gif", &tiny_gif()).unwrap_err().contains("not saved"));
         let frame = STANDARD.encode(encode_jpeg(&RgbImage::new(4, 4), 90));
         assert!(store.stage_sequence("animation", "animation", &[frame], 80).is_err());
+        assert!(store.previews().is_empty());
+    }
+
+    #[test]
+    fn generated_sequence_rejects_a_pack_over_eight_megabytes_before_decoding() {
+        let dir = TestMediaDir::new();
+        let mut store = dir.store();
+        let nearly_full = STANDARD.encode(vec![0; MAX_BYTES - 16]);
+        let extra = STANDARD.encode([0]);
+        let error = store.stage_sequence("oversized", "oversized", &[nearly_full, extra], 100).unwrap_err();
+        assert!(error.contains("8 MB"), "{error}");
         assert!(store.previews().is_empty());
     }
 
