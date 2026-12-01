@@ -53,11 +53,25 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
   const menuRef = React.useRef<HTMLDivElement>(null);
   const [rescanning, setRescanning] = React.useState(false);
   const [bindingQuery, setBindingQuery] = React.useState("");
+  const [bindingCursor, setBindingCursor] = React.useState(0);
   const [appsOpen, setAppsOpen] = React.useState(false);
+  const bindingListboxId = React.useId();
   const bindingHits = React.useMemo(
     () => searchBindings(profiles, bindingQuery, macros.map((macro) => ({ id: macro.id, name: macro.name }))),
     [profiles, bindingQuery, macros],
   );
+  React.useEffect(() => {
+    setBindingCursor(0);
+  }, [bindingQuery]);
+  const selectBindingHit = (hit: (typeof bindingHits)[number]) => {
+    deckforgeApi.holdAutoSwitch().catch(() => {});
+    setSelectedProfileId(hit.profileId);
+    setSelectedPageIdx(hit.pageIndex);
+    setSurface(hit.surface);
+    setSurfaceIndex(hit.index);
+    if (hit.surface === "key") setSelectedKeyIdx(hit.index);
+    setBindingQuery("");
+  };
   const enabledRuleCount = React.useMemo(
     () => autoSwitchRules.filter((r) => r.enabled).length,
     [autoSwitchRules],
@@ -65,13 +79,31 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
 
   React.useEffect(() => {
     if (!pickerOpen) return;
+    const items = () => Array.from(menuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? []);
     const frame = requestAnimationFrame(() => {
-      menuRef.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
+      items()[0]?.focus();
     });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setPickerOpen(false);
         plusBtnRef.current?.focus();
+        return;
+      }
+      const list = items();
+      if (!list.length) return;
+      const idx = list.indexOf(document.activeElement as HTMLButtonElement);
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        list[(idx + 1) % list.length].focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        list[(idx - 1 + list.length) % list.length].focus();
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        list[0].focus();
+      } else if (e.key === "End") {
+        e.preventDefault();
+        list[list.length - 1].focus();
       }
     };
     const onResize = () => setPickerOpen(false);
@@ -146,8 +178,11 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
                     {dev.modelName}
                   </div>
                   <div className="flex items-center gap-1.5 text-[10.5px] mt-0.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success)] shadow-[0_0_6px_var(--status-success)]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success)] shadow-[0_0_6px_var(--status-success)] shrink-0" />
                     <span className="text-[var(--status-success)] font-medium">Connected</span>
+                    <span className="text-[var(--text-muted)] font-mono truncate">
+                      · {dev.keys.rows}×{dev.keys.cols}{dev.encoders ? ` · ${dev.encoders.count} knobs` : ""}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -243,8 +278,26 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
           <input
             value={bindingQuery}
             onChange={(event) => setBindingQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (!bindingQuery.trim()) return;
+              if (event.key === "Escape") {
+                event.preventDefault();
+                setBindingQuery("");
+              } else if (event.key === "ArrowDown" && bindingHits.length > 0) {
+                event.preventDefault();
+                setBindingCursor((c) => Math.min(bindingHits.length - 1, c + 1));
+              } else if (event.key === "ArrowUp" && bindingHits.length > 0) {
+                event.preventDefault();
+                setBindingCursor((c) => Math.max(0, c - 1));
+              } else if (event.key === "Enter" && bindingHits[bindingCursor]) {
+                event.preventDefault();
+                selectBindingHit(bindingHits[bindingCursor]);
+              }
+            }}
             placeholder="Find a key, app, or macro"
             aria-label="Find a binding"
+            aria-controls={bindingQuery.trim() ? bindingListboxId : undefined}
+            aria-activedescendant={bindingQuery.trim() && bindingHits[bindingCursor] ? `${bindingListboxId}-hit-${bindingCursor}` : undefined}
             className="w-full h-8 pl-8 pr-7 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)] transition-colors"
           />
           {bindingQuery && (
@@ -259,30 +312,30 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
           )}
         </div>
         {bindingQuery.trim() && (
-          <div role="listbox" aria-label="Binding results" className="mb-2.5 p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] shadow-lg flex max-h-48 flex-col gap-0.5 overflow-y-auto animate-pop-in">
+          <div id={bindingListboxId} role="listbox" aria-label="Binding results" className="mb-2.5 p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] shadow-lg flex max-h-48 flex-col gap-0.5 overflow-y-auto animate-pop-in">
             {bindingHits.length === 0 ? (
-              <p className="px-2.5 py-2 text-[11px] text-[var(--text-muted)]">Nothing matches.</p>
+              <p className="px-2.5 py-2.5 text-center text-[11px] text-[var(--text-muted)]">No bindings match “{bindingQuery.trim()}”.</p>
             ) : (
               <>
                 <div className="px-2 py-1 text-[10px] font-medium text-[var(--text-muted)] tabular-nums border-b border-[var(--border-subtle)]/60 mb-0.5">
                   {bindingHits.length} {bindingHits.length === 1 ? "match" : "matches"}
                 </div>
-                {bindingHits.map((hit) => (
+                {bindingHits.map((hit, idx) => {
+                  const isHighlighted = idx === bindingCursor;
+                  return (
                 <button
+                  id={`${bindingListboxId}-hit-${idx}`}
                   key={`${hit.profileId}:${hit.pageIndex}:${hit.surface}:${hit.index}`}
                   type="button"
                   role="option"
-                  aria-selected={false}
-                  onClick={() => {
-                    deckforgeApi.holdAutoSwitch().catch(() => {});
-                    setSelectedProfileId(hit.profileId);
-                    setSelectedPageIdx(hit.pageIndex);
-                    setSurface(hit.surface);
-                    setSurfaceIndex(hit.index);
-                    if (hit.surface === "key") setSelectedKeyIdx(hit.index);
-                    setBindingQuery("");
-                  }}
-                  className="px-2 py-1.5 rounded-md text-left hover:bg-[var(--bg-elevated)] focus-visible:bg-[var(--bg-elevated)] cursor-pointer transition-colors"
+                  aria-selected={isHighlighted}
+                  onMouseMove={() => setBindingCursor(idx)}
+                  onClick={() => selectBindingHit(hit)}
+                  className={`px-2 py-1.5 rounded-md border text-left cursor-pointer transition-colors ${
+                    isHighlighted
+                      ? "bg-[var(--accent-soft)]/80 border-[var(--accent-primary)]/45"
+                      : "border-transparent hover:bg-[var(--bg-elevated)]/70"
+                  }`}
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="truncate text-[12px] font-medium text-[var(--text-primary)]">{hit.title}</span>
@@ -292,7 +345,8 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
                     {hit.profileName} · {hit.pageName} · {hit.where}
                   </span>
                 </button>
-              ))}
+                  );
+                })}
               </>
             )}
           </div>

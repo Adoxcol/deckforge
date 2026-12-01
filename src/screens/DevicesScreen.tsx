@@ -1,6 +1,6 @@
 import { PerformancePanel } from "../components/PerformancePanel";
 import React, { useState } from "react";
-import { RefreshCw, RotateCcw } from "lucide-react";
+import { ArrowRight, RefreshCw, RotateCcw } from "lucide-react";
 import {
   DEFAULT_KNOB_LED_COLORS,
   type DeviceDescriptor,
@@ -97,12 +97,15 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
                   onSelectDevice(dev.id);
                 }
               }}
-              className={`p-3 rounded-xl border cursor-pointer active:scale-[0.99] transition-all ${
+              className={`relative p-3 rounded-xl border cursor-pointer active:scale-[0.99] transition-all ${
                 dev.id === activeDevice.id
                   ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]"
                   : "bg-[var(--bg-panel)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]"
               }`}
             >
+              {dev.id === activeDevice.id && (
+                <span aria-hidden className="absolute left-0 top-3 bottom-3 w-[3px] rounded-r-full bg-[var(--accent-primary)] shadow-[0_0_8px_rgba(124,131,247,0.55)]" />
+              )}
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-xs truncate">{dev.modelName}</span>
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] px-2 py-0.5 rounded-full font-medium bg-[var(--status-success)]/15 text-[var(--status-success)] shrink-0">
@@ -169,21 +172,43 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
             <button
               type="button"
               onClick={() => onOpenWorkspace()}
-              className="h-9 px-4 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-white cursor-pointer df-cta active:scale-[0.98] transition-all"
+              className="h-9 px-4 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer df-cta active:scale-[0.98] transition-all"
             >
-              Open Workspace
+              <span>Open Workspace</span>
+              <ArrowRight size={14} />
             </button>
           </div>
         </div>
 
         {/* 5 Device Detail Sub-tabs per Spec Section 5 */}
-        <div role="tablist" aria-label="Device details" className="flex flex-wrap gap-1 bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] p-1 rounded-lg w-fit">
+        <div
+          role="tablist"
+          aria-label="Device details"
+          onKeyDown={(e) => {
+            const tabs: DetailTab[] = ["Overview", "Controls", "Display", "Diagnostics", "Advanced"];
+            const idx = tabs.indexOf(deviceDetailTab);
+            let nextIdx = -1;
+            if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") nextIdx = 0;
+            else if (e.key === "End") nextIdx = tabs.length - 1;
+            if (nextIdx !== -1) {
+              e.preventDefault();
+              const nextTab = tabs[nextIdx];
+              setDeviceDetailTab(nextTab);
+              document.getElementById(`device-tab-${nextTab}`)?.focus();
+            }
+          }}
+          className="flex flex-wrap gap-1 bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] p-1 rounded-lg w-fit"
+        >
           {(["Overview", "Controls", "Display", "Diagnostics", "Advanced"] as const).map(
             (tab) => (
               <button
                 key={tab}
+                id={`device-tab-${tab}`}
                 type="button"
                 role="tab"
+                tabIndex={deviceDetailTab === tab ? 0 : -1}
                 aria-selected={deviceDetailTab === tab}
                 onClick={() => setDeviceDetailTab(tab)}
                 className={`px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all border ${
@@ -199,7 +224,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
         </div>
 
         {deviceDetailTab === "Overview" && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div key="Overview" className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-in">
             <div className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] df-card-surface transition-colors">
               <div className="text-[12px] text-[var(--text-secondary)]">Driver</div>
               <div className={`text-[15px] font-semibold mt-1 ${activeDevice.verifiedDriver ? "text-[var(--status-success)]" : "text-[var(--text-primary)]"}`}>
@@ -243,7 +268,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
         )}
 
         {deviceDetailTab === "Overview" && activeDevice.encoders && encoders && onKnobLedChange && onResetKnobLeds && (
-          <div className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] flex flex-col gap-3">
+          <div className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-3 animate-fade-in">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div>
                 <div className="text-[13px] font-bold text-[var(--text-primary)]">Knob LED Ring Colors</div>
@@ -414,9 +439,9 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
         )}
 
         {deviceDetailTab === "Diagnostics" && (
-          <div className="flex flex-col gap-5">
+          <div key="Diagnostics" className="flex flex-col gap-5 animate-fade-in">
             <PerformancePanel />
-            <div className="bg-[var(--bg-panel)] border border-[var(--border-subtle)] rounded-xl p-4 flex flex-col gap-2">
+            <div className="bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface rounded-xl p-4 flex flex-col gap-2">
               <div className="text-xs font-bold text-[var(--text-secondary)] mb-1">
                 USB HID & Driver Event Log
               </div>
@@ -451,7 +476,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
         {(deviceDetailTab === "Controls" ||
           deviceDetailTab === "Display" ||
           deviceDetailTab === "Advanced") && (
-          <div className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] flex flex-col gap-3">
+          <div key={deviceDetailTab} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-3 animate-fade-in">
             <div className="flex items-center justify-between gap-3">
               <div className="text-sm font-bold text-[var(--text-primary)]">
                 {deviceDetailTab} Configuration
@@ -461,18 +486,18 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
-              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)]">
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
                 <div className="text-[11px] text-[var(--text-muted)]">HID Path</div>
                 <div className="font-mono text-[var(--text-primary)] mt-1 break-all">{activeDevice.hidPath || "Virtual Simulator Bus"}</div>
               </div>
-              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)]">
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
                 <div className="text-[11px] text-[var(--text-muted)]">Key Matrix</div>
                 <div className="font-mono text-[var(--text-primary)] mt-1">
                   {activeDevice.keys.count} keys ({activeDevice.keys.rows}×{activeDevice.keys.cols}) · {activeDevice.keys.pixelWidth}×{activeDevice.keys.pixelHeight}px @ {activeDevice.keys.rotation}°
                 </div>
               </div>
               {activeDevice.touchStrip && (
-                <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)]">
+                <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
                   <div className="text-[11px] text-[var(--text-muted)]">Touch Strip</div>
                   <div className="font-mono text-[var(--text-primary)] mt-1">
                     {activeDevice.touchStrip.zones} zones · {activeDevice.touchStrip.pixelWidth}×{activeDevice.touchStrip.pixelHeight}px
@@ -480,7 +505,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
                 </div>
               )}
               {activeDevice.encoders && (
-                <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)]">
+                <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
                   <div className="text-[11px] text-[var(--text-muted)]">Rotary Encoders</div>
                   <div className="font-mono text-[var(--text-primary)] mt-1">
                     {activeDevice.encoders.count} dials with RGB LED rings

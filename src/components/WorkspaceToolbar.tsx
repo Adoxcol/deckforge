@@ -10,6 +10,7 @@ interface WorkspaceToolbarProps {
   connectedDevices: DeviceDescriptor[];
   handleApplyToDevice: () => Promise<void>;
   handleSaveLocally: () => Promise<void>;
+  hasUnsavedChanges?: boolean;
   setCanvasZoom: React.Dispatch<React.SetStateAction<number>>;
   setSelectedDeviceId: React.Dispatch<React.SetStateAction<string>>;
   setSelectedKeyIdx: React.Dispatch<React.SetStateAction<number>>;
@@ -24,6 +25,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
   connectedDevices,
   handleApplyToDevice,
   handleSaveLocally,
+  hasUnsavedChanges = false,
   setCanvasZoom,
   setSelectedDeviceId,
   setSelectedKeyIdx,
@@ -91,11 +93,18 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
         <button
           type="button"
           onClick={handleSaveLocally}
-          title="Save profiles locally (Ctrl+S)"
-          className="h-8 shrink-0 whitespace-nowrap px-3 rounded-md bg-[var(--bg-panel)] border border-[var(--border-strong)]/70 hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] active:scale-[0.98] text-xs font-medium text-[var(--text-primary)] flex items-center gap-1.5 cursor-pointer transition-all duration-150"
+          title={hasUnsavedChanges ? "Save unsaved profile edits locally (Ctrl+S)" : "Save profiles locally (Ctrl+S)"}
+          className={`h-8 shrink-0 whitespace-nowrap px-3 rounded-md border active:scale-[0.98] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-all duration-150 ${
+            hasUnsavedChanges
+              ? "bg-[var(--bg-elevated)] border-[var(--status-warning)]/55 hover:border-[var(--status-warning)] text-[var(--text-primary)]"
+              : "bg-[var(--bg-panel)] border-[var(--border-strong)]/70 hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-[var(--text-primary)]"
+          }`}
         >
-          <Save size={13} className="text-[var(--text-secondary)]" />
+          <Save size={13} className={hasUnsavedChanges ? "text-[var(--status-warning)]" : "text-[var(--text-secondary)]"} />
           <span>Save</span>
+          {hasUnsavedChanges && (
+            <span aria-label="Unsaved changes" className="w-1.5 h-1.5 rounded-full bg-[var(--status-warning)] shrink-0" />
+          )}
           <kbd className="df-kbd hidden xl:inline-flex ml-0.5">Ctrl+S</kbd>
         </button>
 

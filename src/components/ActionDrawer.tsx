@@ -143,9 +143,9 @@ export const ActionDrawer = React.memo(function ActionDrawer({
       ? `Knob #${activeEncoder.index + 1}`
       : `Key #${activeKey.index + 1}`;
   return (
-    <div className={`bg-[var(--bg-sidebar)] border-t border-[var(--border-subtle)] shrink-0 flex flex-col ${open ? "h-[232px] shadow-[0_-8px_24px_rgba(0,0,0,0.28)]" : ""}`}>
+    <div className={`bg-[var(--bg-sidebar)] border-t border-[var(--border-subtle)] shrink-0 flex flex-col ${open ? "h-[248px] shadow-[0_-8px_24px_rgba(0,0,0,0.28)]" : ""}`}>
       <div className="flex items-center gap-2 px-3 py-2 min-w-0">
-        <div className="relative w-44 shrink-0">
+        <div className="relative w-48 sm:w-56 shrink-0">
           <Search
             size={14}
             className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none"
@@ -193,7 +193,7 @@ export const ActionDrawer = React.memo(function ActionDrawer({
                 }`}
               >
                 {cat === "Custom" && <Star size={11} className="shrink-0 text-[var(--accent-text)]" />}
-                {cat === "All" ? "All" : cat === "Custom" ? "Custom" : cat}
+                {cat}
               </button>
             );
           })}
@@ -219,7 +219,7 @@ export const ActionDrawer = React.memo(function ActionDrawer({
 
       {open && (
       <div className="min-h-0 flex-1 px-3 pb-3 overflow-hidden animate-fade-in">
-        <div className="h-full grid grid-cols-[repeat(auto-fill,minmax(195px,1fr))] gap-2 overflow-y-auto pr-1 content-start">
+        <div className="h-full grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5 overflow-y-auto pr-1 content-start">
           {filteredActions.length === 0 ? (
             <div className="col-span-full py-6 flex flex-col items-center justify-center gap-2 text-center text-xs text-[var(--text-muted)]">
               <span>No actions match “{actionSearch.trim()}”{actionCategoryFilter !== "All" ? ` in ${actionCategoryFilter}` : ""}.</span>
@@ -255,7 +255,7 @@ export const ActionDrawer = React.memo(function ActionDrawer({
                     assignAction(act);
                   }
                 }}
-                className="group p-2 rounded-[var(--radius-md)] bg-[var(--bg-panel)]/75 border border-[var(--border-subtle)]/80 hover:border-[var(--accent-primary)]/55 hover:bg-[var(--bg-elevated)] focus-visible:border-[var(--accent-primary)] focus-visible:bg-[var(--bg-elevated)] hover:-translate-y-[1px] active:scale-[0.985] hover:shadow-md flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing transition-all duration-150"
+                className="group p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-panel)]/75 border border-[var(--border-subtle)]/80 hover:border-[var(--accent-primary)]/55 hover:bg-[var(--bg-elevated)] focus-visible:border-[var(--accent-primary)] focus-visible:bg-[var(--bg-elevated)] hover:-translate-y-[1px] active:scale-[0.985] hover:shadow-md flex items-center justify-between gap-2 cursor-grab active:cursor-grabbing transition-all duration-150"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div

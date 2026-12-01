@@ -49,7 +49,7 @@ export function WorkspaceStatusBar({ deviceId, deviceName, profileId, profileNam
     : !applied ? "No layout applied" : matching ? "Matches editor" : !active ? "Device not ready" : "Editor not applied";
 
   return (
-    <footer aria-label="Workspace status" className="shrink-0 min-h-10 py-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-[12px] text-[var(--text-secondary)] px-4 flex items-center gap-3.5 min-w-0">
+    <footer aria-label="Workspace status" className="shrink-0 min-h-10 py-1.5 border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)] text-[12px] text-[var(--text-secondary)] px-4 flex flex-wrap items-center gap-x-3.5 gap-y-1 min-w-0">
       <span className="flex items-center gap-1.5 min-w-0" title={`Editing ${profileName} / ${page.name}`}>
         <Layers size={13} className="shrink-0 text-[var(--text-muted)]" />
         <span className="truncate font-medium text-[var(--text-primary)]">{profileName} / {page.name}</span>

@@ -111,13 +111,13 @@ const Toggle: React.FC<{ on: boolean; onClick: () => void; title: string; hint: 
     onClick={onClick}
     aria-pressed={on}
     aria-label={label}
-    className="w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-panel)]/70 active:scale-[0.99] cursor-pointer transition-all"
+    className="group w-full text-left flex items-center gap-3 px-3 py-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-sidebar)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-panel)]/70 active:scale-[0.99] cursor-pointer transition-all"
   >
     <span className="min-w-0 flex-1">
       <span className="block text-[12.5px] font-semibold text-[var(--text-primary)]">{title}</span>
       <span className="block text-[11.5px] text-[var(--text-secondary)] mt-0.5 leading-snug">{hint}</span>
     </span>
-    <span className={`w-9 h-5 rounded-full p-0.5 shrink-0 border transition-all duration-150 ${on ? "bg-[var(--accent-primary)] border-[var(--accent-hover)]/40 shadow-[0_0_10px_rgba(124,131,247,0.28)]" : "bg-[var(--border-strong)] border-white/10"}`}>
+    <span className={`w-9 h-5 rounded-full p-0.5 shrink-0 border transition-all duration-150 group-hover:brightness-110 ${on ? "bg-[var(--accent-primary)] border-[var(--accent-hover)]/40 shadow-[0_0_10px_rgba(124,131,247,0.28)]" : "bg-[var(--border-strong)] border-white/10"}`}>
       <span className={`block w-4 h-4 rounded-full bg-white shadow-xs transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${on ? "translate-x-[14px]" : "translate-x-0"}`} />
     </span>
   </button>
@@ -490,7 +490,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
         <div className="flex items-center justify-between gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h1 className="text-lg font-semibold text-[var(--text-primary)]">Game Mode</h1>
+              <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">Game Mode</h1>
               <span className={`h-5 px-2 rounded-full text-[11px] font-medium inline-flex items-center ${active ? "bg-[var(--status-success)]/15 text-[var(--status-success)]" : "bg-[var(--bg-elevated)] text-[var(--text-muted)]"}`}>
                 {busy ? busy : active ? "On" : "Off"}
               </span>
@@ -674,7 +674,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
               type="button"
               onClick={() => void refresh()}
               aria-label="Refresh the list"
-              className="h-7 px-2.5 rounded-md text-[12px] flex items-center gap-1.5 border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="h-7 px-2.5 rounded-md text-[12px] flex items-center gap-1.5 border border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] active:scale-[0.97] cursor-pointer transition-all"
             >
               <RefreshCw size={12} className={scanning ? "animate-spin" : ""} /> Refresh
             </button>
@@ -717,7 +717,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
               </div>
             </div>
             <p className="text-[11.5px] text-[var(--text-muted)] -mt-1">{tab.blurb}</p>
-            <div className="max-h-80 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-1.5 pr-1">
+            <div key={pickTab} className="max-h-80 overflow-y-auto grid grid-cols-1 lg:grid-cols-2 gap-1.5 pr-1 animate-fade-in">
               {pickTab !== "services" &&
                 (pickTab === "apps" ? appRows : backgroundRows).map((p) => {
                   const on = ticked(p.takenById);
@@ -806,7 +806,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
                       .join(" · ")
                   : t.note;
                 return (
-                  <div key={t.id} className="relative bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] rounded-lg px-3 py-2 pr-9">
+                  <div key={t.id} className="relative bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] rounded-lg px-3 py-2 pr-9 transition-colors">
                     <div className="flex items-center gap-2 flex-wrap">
                       <AppMark name={t.processes[0] || t.label} size={18} />
                       <span className="text-[12.5px] font-semibold text-[var(--text-primary)]">{t.label}</span>
@@ -1044,7 +1044,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
               onClick={() => void armHelper()}
               disabled={arming}
               aria-label={helper.armed ? "Restart the admin helper" : "Start the admin helper"}
-              className="h-8 px-3 rounded-md text-[12px] font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] disabled:opacity-60 disabled:cursor-wait cursor-pointer self-start flex items-center gap-1.5"
+              className="h-8 px-3 rounded-md text-[12px] font-semibold bg-[var(--accent-primary)] text-white hover:bg-[var(--accent-hover)] active:scale-[0.98] disabled:opacity-60 disabled:cursor-wait cursor-pointer self-start flex items-center gap-1.5 transition-all"
             >
               {arming && <RefreshCw size={12} className="animate-spin" />}
               {arming ? "Waiting for approval" : helper.armed ? "Restart helper" : "Start helper"}
@@ -1059,7 +1059,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
             onClick={() => void refresh()}
             aria-label="Rescan this PC"
             title="Rescan this PC"
-            className="w-7 h-7 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] flex items-center justify-center text-[var(--text-secondary)] cursor-pointer"
+            className="w-7 h-7 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] active:scale-[0.94] flex items-center justify-center text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-all"
           >
             <RefreshCw size={13} className={scanning ? "animate-spin" : ""} />
           </button>

@@ -4,6 +4,7 @@ import type { KeyConfig, MediaPreview, ScreenMediaConfig } from "../types/deckfo
 import { AVAILABLE_ICON_NAMES, DeckIcon } from "./DeckIcon";
 import { ScreenFace } from "./ScreenFace";
 import { BrandIconPicker } from "./BrandIconPicker";
+import { ToggleSwitch } from "./ToggleSwitch";
 
 type LayerId = "picture" | "title" | "icon" | "background";
 
@@ -199,6 +200,7 @@ export const IconStudio: React.FC<{
           <div className="pb-2 text-[11px] font-mono tabular-nums text-[var(--text-secondary)]">
             {pixelWidth}×{pixelHeight}
             <div className="text-[var(--text-muted)]">key {face.index + 1}</div>
+            <div className="text-[10px] font-sans text-[var(--text-muted)]/80 mt-1">Drop GIF or image</div>
           </div>
         </div>
 
@@ -240,7 +242,7 @@ export const IconStudio: React.FC<{
                 layer === item.id ? "border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-md" : "border-[var(--border-subtle)] bg-[var(--bg-panel)] hover:border-[var(--border-strong)] hover:-translate-y-[0.5px]"
               }`}
             >
-              <span className={`absolute -left-8 top-4 h-4 w-4 rounded-full border-2 border-[var(--bg-app)] transition-transform ${layer === item.id ? "scale-110 ring-2 ring-[var(--accent-primary)]/40" : ""}`} style={{ background: item.color }} />
+              <span className={`absolute -left-8 top-4 h-4 w-4 rounded-full border-2 border-[var(--bg-app)] ring-1 ring-white/25 transition-transform ${layer === item.id ? "scale-110 ring-2 ring-[var(--accent-primary)]/60" : ""}`} style={{ background: item.color }} />
               <div className="flex items-center justify-between gap-2">
                 <div className="text-sm font-semibold text-[var(--text-primary)]">{item.title}</div>
                 {layer === item.id && (
@@ -266,11 +268,11 @@ export const IconStudio: React.FC<{
         </div>
 
         {layer === "picture" && (
-          <>
+          <div key="picture" className="flex flex-col gap-3 animate-fade-in">
             <button
               type="button"
               onClick={onUpload}
-              className="h-9 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-primary)]/60 hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/25 text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              className="h-9 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer df-cta transition-all"
             >
               <Upload size={14} />
               Upload image or GIF
@@ -278,7 +280,7 @@ export const IconStudio: React.FC<{
             <button
               type="button"
               onClick={onSample}
-              className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+              className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] active:scale-[0.98] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
             >
               <Film size={13} />
               Sample pulse
@@ -319,22 +321,18 @@ export const IconStudio: React.FC<{
                     className="accent-[var(--accent-primary)] cursor-pointer"
                   />
                 </div>
-                <button
-                  type="button"
-                  aria-pressed={face.media.loopPlayback}
-                  onClick={() => onMediaPatch({ loopPlayback: !face.media?.loopPlayback })}
-                  className={`h-8 rounded-lg border text-xs cursor-pointer transition-colors ${
-                    face.media.loopPlayback
-                      ? "border-[var(--accent-primary)]/45 bg-[var(--accent-soft)] text-[var(--text-primary)] font-medium"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-panel)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  {face.media.loopPlayback ? "Looping" : "Play once"}
-                </button>
+                <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-2">
+                  <span className="text-xs text-[var(--text-secondary)] select-none">Loop animation</span>
+                  <ToggleSwitch
+                    checked={face.media.loopPlayback}
+                    ariaLabel="Loop animation"
+                    onChange={() => onMediaPatch({ loopPlayback: !face.media?.loopPlayback })}
+                  />
+                </div>
                 <button
                   type="button"
                   onClick={onClearMedia}
-                  className="h-8 rounded-lg border border-[var(--status-error)]/35 hover:border-[var(--status-error)] hover:bg-[var(--status-error)]/10 text-xs text-[var(--status-error)] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-8 rounded-lg border border-[var(--status-error)]/35 hover:border-[var(--status-error)] hover:bg-[var(--status-error)]/10 active:scale-[0.98] text-xs text-[var(--status-error)] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                 >
                   <Trash2 size={13} />
                   Remove picture
@@ -342,11 +340,11 @@ export const IconStudio: React.FC<{
               </>
             )}
             {!clip && <p className="text-[11px] leading-relaxed text-[var(--text-muted)]">Drop a PNG, JPEG, WebP, or GIF on the canvas. A GIF plays on the key after you send the page.</p>}
-          </>
+          </div>
         )}
 
         {layer === "title" && (
-          <>
+          <div key="title" className="flex flex-col gap-3 animate-fade-in">
             <input
               aria-label="Key title"
               value={face.title}
@@ -381,10 +379,11 @@ export const IconStudio: React.FC<{
             <p className="text-[11px] text-[var(--text-muted)] flex items-center gap-1">
               <Type size={12} /> Two short words render largest on the deck.
             </p>
-          </>
+          </div>
         )}
 
         {layer === "icon" && (
+          <div key="icon" className="flex flex-col gap-3 animate-fade-in">
           <div className="grid grid-cols-5 gap-1.5 max-h-48 overflow-y-auto p-2 bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-md">
             {AVAILABLE_ICON_NAMES.map((name) => (
               <button
@@ -402,11 +401,12 @@ export const IconStudio: React.FC<{
               </button>
             ))}
           </div>
+          <BrandIconPicker onPick={(file) => onBrandPick(file)} />
+          </div>
         )}
-        {layer === "icon" && <BrandIconPicker onPick={(file) => onBrandPick(file)} />}
 
         {layer === "background" && (
-          <>
+          <div key="background" className="flex flex-col gap-3 animate-fade-in">
             <div className="grid grid-cols-5 gap-1.5">
               {LOOKS.map((look) => (
                 <button
@@ -482,7 +482,7 @@ export const IconStudio: React.FC<{
                 className="accent-[var(--accent-primary)] cursor-pointer"
               />
             </div>
-          </>
+          </div>
         )}
 
         <div className="mt-auto pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-2">

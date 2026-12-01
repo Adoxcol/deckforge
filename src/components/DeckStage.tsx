@@ -7,7 +7,7 @@ import { deckforgeApi } from "../bridge/tauriBridge";
 import { ACTION_DRAG_TYPE, useCatalog, type KnobPart } from "./ActionDrawer";
 import { PageApps } from "./AppRuleList";
 import type { AutoSwitchRule } from "../types/deckforge";
-import { ChevronLeft, ChevronRight, LayoutTemplate, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Image as ImageIcon, LayoutTemplate, Plus } from "lucide-react";
 import {
   DEFAULT_KNOB_LED_COLORS,
   type DeckFaceState,
@@ -170,13 +170,13 @@ export const DeckStage = React.memo(function DeckStage({
                 }}
                 className={`aspect-[1/0.9] border border-[var(--border-subtle)] p-2 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden cursor-pointer active:cursor-grabbing active:scale-[0.97] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_6px_rgba(0,0,0,0.35)] transition-[box-shadow,border-color,filter,transform] duration-150 group ${
                   dropTarget === k.index
-                    ? "ring-2 ring-[var(--accent-hover)] ring-offset-2 ring-offset-[var(--bg-panel)] scale-[1.03]"
+                    ? "ring-2 ring-[var(--accent-hover)] ring-offset-2 ring-offset-[#101218] scale-[1.03]"
                     : isLivePressed
-                    ? "ring-2 ring-[var(--status-success)] ring-offset-2 ring-offset-[var(--bg-panel)] scale-95"
+                    ? "ring-2 ring-[var(--status-success)] ring-offset-2 ring-offset-[#101218] scale-95"
                     : isSelected
-                    ? "ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--bg-panel)] shadow-[0_0_18px_rgba(124,131,247,0.24)]"
+                    ? "ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[#101218] shadow-[0_0_18px_rgba(124,131,247,0.24)]"
                     : lit
-                    ? "ring-2 ring-[var(--status-success)]/85 ring-offset-2 ring-offset-[var(--bg-panel)]"
+                    ? "ring-2 ring-[var(--status-success)]/85 ring-offset-2 ring-offset-[#101218]"
                     : "hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_14px_rgba(0,0,0,0.45)]"
                 }`}
               >
@@ -214,15 +214,12 @@ export const DeckStage = React.memo(function DeckStage({
                 ) : (
                   <>
                     <div
-                      className={`w-8 h-8 rounded-lg flex items-center justify-center transition-transform duration-150 group-hover:scale-105 ${
-                        k.actionId === "none" ? "opacity-65 group-hover:opacity-95" : ""
+                      className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-150 group-hover:scale-105 ${
+                        k.actionId === "none" ? "opacity-70 group-hover:opacity-100 border border-dashed border-white/15 group-hover:border-[var(--accent-primary)]/45 bg-white/[0.03]" : ""
                       }`}
                       style={
                         k.actionId === "none"
-                          ? {
-                              backgroundColor: "rgba(255,255,255,0.03)",
-                              border: "1px dashed rgba(255,255,255,0.16)",
-                            }
+                          ? undefined
                           : {
                               backgroundColor: `${k.accentColor}22`,
                               border: `1px solid ${k.accentColor}55`,
@@ -275,7 +272,10 @@ export const DeckStage = React.memo(function DeckStage({
                   : "border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)]"
               }`}
             >
-              <span>Whole touch strip{activePage.stripMedia ? " · custom image" : ""}</span>
+              <span className="flex items-center gap-1.5">
+                <ImageIcon size={12} className="shrink-0 opacity-80" />
+                <span>Whole touch strip{activePage.stripMedia ? " · custom image" : ""}</span>
+              </span>
               <span className="font-mono text-[10px] text-[var(--text-muted)]">{activeDevice.touchStrip.pixelWidth}×{activeDevice.touchStrip.pixelHeight}</span>
             </button>
             <div
@@ -319,7 +319,7 @@ export const DeckStage = React.memo(function DeckStage({
                       setSurface("zone");
                       setSurfaceIndex(tz.index);
                     }}
-                    className={`relative min-h-14 overflow-hidden px-2.5 py-1.5 rounded-lg bg-[var(--bg-panel)] border cursor-pointer flex items-center justify-between shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-150 ${
+                    className={`group relative min-h-14 overflow-hidden px-2.5 py-1.5 rounded-lg bg-[var(--bg-panel)] border cursor-pointer active:scale-[0.985] flex items-center justify-between shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-150 ${
                       dropZone === `zone-${tz.index}`
                         ? "border-[var(--accent-hover)] ring-2 ring-[var(--accent-hover)]/45 bg-[var(--bg-elevated)] scale-[1.01]"
                         : liveTouchZoneIdx === tz.index
@@ -354,7 +354,7 @@ export const DeckStage = React.memo(function DeckStage({
                         </div>
                         <span
                           aria-hidden
-                          className="w-1 h-6 rounded-full shrink-0 opacity-75"
+                          className={`w-1 h-6 rounded-full shrink-0 transition-opacity ${zoneSelected ? "opacity-100" : "opacity-70 group-hover:opacity-100"}`}
                           style={{ backgroundColor: tz.accentColor }}
                         />
                       </div>
@@ -429,7 +429,7 @@ export const DeckStage = React.memo(function DeckStage({
                   setSurface("encoder");
                   setSurfaceIndex(enc.index);
                 }}
-                className={`relative px-2.5 py-2 rounded-xl bg-[var(--bg-input)] border flex items-center gap-2.5 cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-150 ${
+                className={`group relative px-2.5 py-2 rounded-xl bg-[var(--bg-input)] border flex items-center gap-2.5 cursor-pointer active:scale-[0.985] shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-all duration-150 ${
                   dropZone === `enc-${enc.index}`
                     ? "border-[var(--accent-hover)] ring-2 ring-[var(--accent-hover)]/45 bg-[var(--bg-elevated)]"
                     : liveEncoderEvent?.index === enc.index
@@ -462,6 +462,7 @@ export const DeckStage = React.memo(function DeckStage({
                           event.preventDefault();
                           if (dropPart !== part) setDropPart(part);
                         }}
+                        onDragLeave={() => setDropPart((p) => (p === part ? null : p))}
                         onDrop={(event) => {
                           event.preventDefault();
                           event.stopPropagation();
@@ -491,7 +492,7 @@ export const DeckStage = React.memo(function DeckStage({
                           boxShadow: `0 0 10px ${ledColor}66, inset 0 0 4px ${ledColor}44`,
                         }
                   }
-                  className="relative w-7 h-7 rounded-full bg-gradient-to-br from-[var(--border-strong)] to-[var(--bg-sidebar)] border-2 shrink-0 flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] transition-[border-color,box-shadow] duration-150"
+                  className="relative w-7 h-7 rounded-full bg-gradient-to-br from-[var(--border-strong)] to-[var(--bg-sidebar)] border-2 shrink-0 flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] transition-[border-color,box-shadow,filter] duration-150 group-hover:brightness-110"
                 >
                   <span
                     aria-hidden
@@ -503,8 +504,20 @@ export const DeckStage = React.memo(function DeckStage({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-[11px] font-semibold text-[var(--text-primary)] truncate">
-                    {enc.label}
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[11px] font-semibold text-[var(--text-primary)] truncate">
+                      {enc.label}
+                    </span>
+                    {liveEncoderEvent?.index !== enc.index && (
+                      <span
+                        aria-hidden
+                        className={`text-[9.5px] font-mono tabular-nums shrink-0 transition-opacity ${
+                          isEncSelected ? "text-[var(--accent-text)] opacity-100" : "text-[var(--text-muted)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100"
+                        }`}
+                      >
+                        #{enc.index + 1}
+                      </span>
+                    )}
                   </div>
                   <div className="text-[10.5px] font-mono text-[var(--text-secondary)] truncate">
                     {knobValue.title}
@@ -531,7 +544,7 @@ export const DeckStage = React.memo(function DeckStage({
 
       {/* Page Switcher Bar below the Deck Bezel. While a key is dragged, it offers the other pages as drop targets. */}
       {draggingKey !== null && activeProfile.pages.length > 1 ? (
-        <div className="flex items-center gap-1.5 flex-wrap justify-center min-h-8">
+        <div className="flex items-center gap-1.5 flex-wrap justify-center min-h-8 animate-fade-in">
           <span className="text-[12px] text-[var(--text-muted)]">Move to</span>
           {activeProfile.pages.map((pg, idx) =>
             idx === selectedPageIdx ? null : (
@@ -583,7 +596,7 @@ export const DeckStage = React.memo(function DeckStage({
               deckforgeApi.holdAutoSwitch().catch(() => {});
               setSelectedPageIdx(Number(e.target.value));
             }}
-            className="bg-transparent text-xs font-medium text-[var(--text-primary)] px-2 outline-none focus-ring-none cursor-pointer"
+            className="bg-transparent hover:bg-[var(--bg-elevated)]/60 rounded text-xs font-medium text-[var(--text-primary)] h-6 px-2.5 outline-none focus-ring-none cursor-pointer transition-colors"
           >
             {activeProfile.pages.map((pg, idx) => (
               <option key={pg.id} value={idx} className="bg-[var(--bg-panel)]">

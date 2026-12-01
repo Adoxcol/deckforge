@@ -1,5 +1,5 @@
 import React from "react";
-import { Film, RefreshCw, Search, Star, Upload, X } from "lucide-react";
+import { Check, Film, Link2, RefreshCw, Search, Star, Upload, X } from "lucide-react";
 import type { CommonsGif, MediaPreview } from "../types/deckforge";
 import { deckforgeApi } from "../bridge/tauriBridge";
 import { bytesToBase64, errorText } from "../lib/format";
@@ -85,7 +85,45 @@ export function MediaLibrary({ clips, onStored, onUse, onClose }: Props) {
       <button type="button" className="w-8 h-8 rounded-lg border border-transparent hover:border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] active:scale-[0.95] flex items-center justify-center cursor-pointer disabled:opacity-50 transition-all" disabled={busy} onClick={onClose} aria-label="Close media library"><X size={16}/></button>
     </div>
     <div className="p-5 flex-1 min-h-0 overflow-y-auto flex flex-col gap-3.5">
-      <div role="tablist" aria-label="Media library tabs" className="flex gap-1 flex-wrap bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] p-1 rounded-lg w-fit">{["Starter pack", "My media", "Favorites", "Recent", "Find GIFs"].map(name => <button type="button" role="tab" key={name} className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all border ${tab === name ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/40 text-[var(--text-primary)] font-semibold shadow-xs" : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel)]"}`} aria-selected={tab === name} onClick={() => setTab(name)}>{name}</button>)}</div>
+      <div
+        role="tablist"
+        aria-label="Media library tabs"
+        onKeyDown={(e) => {
+          const tabs = ["Starter pack", "My media", "Favorites", "Recent", "Find GIFs"];
+          const idx = tabs.indexOf(tab);
+          let nextIdx = -1;
+          if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+          else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+          else if (e.key === "Home") nextIdx = 0;
+          else if (e.key === "End") nextIdx = tabs.length - 1;
+          if (nextIdx !== -1) {
+            e.preventDefault();
+            const nextTab = tabs[nextIdx];
+            setTab(nextTab);
+            document.getElementById(`media-tab-${nextIdx}`)?.focus();
+          }
+        }}
+        className="flex gap-1 flex-wrap bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] p-1 rounded-lg w-fit"
+      >
+        {["Starter pack", "My media", "Favorites", "Recent", "Find GIFs"].map((name, idx) => (
+          <button
+            id={`media-tab-${idx}`}
+            type="button"
+            role="tab"
+            key={name}
+            tabIndex={tab === name ? 0 : -1}
+            aria-selected={tab === name}
+            className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all border ${
+              tab === name
+                ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/40 text-[var(--text-primary)] font-semibold shadow-xs"
+                : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel)]"
+            }`}
+            onClick={() => setTab(name)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
       {tab === "Find GIFs" ? <form className="flex items-center gap-2" onSubmit={event => { event.preventDefault(); void run(async () => { const term = gifQuery.trim(); setGifResults([]); setGifSelected(null); setGifSearched(term); setGifResults(await deckforgeApi.searchCommonsGifs(term)); }); }}>
         <div className="min-w-0 flex-1 flex items-center gap-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/20 px-3 h-9 transition-all">
           <Search size={15} className="text-[var(--text-muted)] shrink-0"/>
@@ -102,7 +140,11 @@ export function MediaLibrary({ clips, onStored, onUse, onClose }: Props) {
         });
       }}/>
       <form className="flex gap-2" onSubmit={event => { event.preventDefault(); void run(async () => { imported(await deckforgeApi.importMediaUrl(url.trim())); setUrl(""); }); }}>
-        <input aria-label="Direct image or GIF link" type="url" required placeholder="Paste a direct HTTPS image or GIF link" value={url} onChange={e => setUrl(e.target.value)} className="min-w-0 flex-1 h-9 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] outline-none px-3 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition-colors"/>
+        <div className="min-w-0 flex-1 flex items-center gap-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/20 px-3 h-9 transition-all">
+          <Link2 size={14} className="text-[var(--text-muted)] shrink-0" />
+          <input aria-label="Direct image or GIF link" type="url" required placeholder="Paste a direct HTTPS image or GIF link" value={url} onChange={e => setUrl(e.target.value)} className="min-w-0 flex-1 bg-transparent outline-none focus-ring-none text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]" />
+          {url && <button type="button" aria-label="Clear link" onClick={() => setUrl("")} className="p-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer transition-colors"><X size={12}/></button>}
+        </div>
         <button type="submit" className={button} disabled={busy || !url.trim()}>Import link</button>
       </form>
       <p className="text-[11px] text-[var(--text-muted)]">Import files you own or have permission to use. Up to 8 MB. Webpage links are not image files.</p>
@@ -115,14 +157,24 @@ export function MediaLibrary({ clips, onStored, onUse, onClose }: Props) {
             const isSel = gifSelected?.sourceUrl === gif.sourceUrl;
             return (
             <button type="button" key={gif.sourceUrl} disabled={busy} aria-pressed={isSel}
-              className={`rounded-lg border bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] p-2 text-left disabled:opacity-50 cursor-pointer transition-all ${isSel ? "border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/40" : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[0.5px]"}`}
+              className={`relative rounded-lg border bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] p-2 text-left disabled:opacity-50 cursor-pointer active:scale-[0.98] transition-all ${isSel ? "border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/40" : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[0.5px]"}`}
               onClick={() => setGifSelected(gif)}>
+              {isSel && (
+                <span aria-hidden className="absolute top-2.5 left-2.5 z-10 w-4 h-4 rounded-full bg-[var(--accent-primary)] text-white flex items-center justify-center shadow-sm">
+                  <Check size={10} strokeWidth={3} />
+                </span>
+              )}
               <span className="block aspect-square overflow-hidden rounded bg-black/30"><img src={gif.thumbnailUrl} alt="" loading="lazy" className="w-full h-full object-cover"/></span>
               <span className="block truncate text-[11px] mt-2" title={gif.title}>{gif.title}</span>
               <span className="text-[10px] text-[var(--text-muted)] tabular-nums">{(gif.size / 1024 / 1024).toFixed(1)} MB</span>
             </button>
           ); })}
-          {!gifResults.length && !error && <p className="col-span-full py-8 text-center text-sm text-[var(--text-secondary)]">{gifSearched ? `No usable GIFs found for “${gifSearched}”.` : "Search for an animated GIF to use on your deck."}</p>}
+          {!gifResults.length && !error && (
+            <div className="col-span-full py-10 flex flex-col items-center justify-center gap-2 text-center text-sm text-[var(--text-secondary)]">
+              <Film size={22} className="text-[var(--text-muted)] opacity-60" />
+              <span>{gifSearched ? `No usable GIFs found for “${gifSearched}”.` : "Search for an animated GIF to use on your deck."}</span>
+            </div>
+          )}
         </div>
       </> : <>
       <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 p-0.5">
@@ -130,7 +182,12 @@ export function MediaLibrary({ clips, onStored, onUse, onClose }: Props) {
           const isSel = selected?.id === clip.id;
           return (
           <div key={clip.id} className="relative group">
-            <button type="button" disabled={busy} aria-pressed={isSel} className={`w-full rounded-lg border bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] p-2 text-left disabled:opacity-50 cursor-pointer transition-all ${isSel ? "border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/40" : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[0.5px]"}`} onClick={() => setSelected(clip)} onMouseEnter={() => setHovered(clip.id)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(clip.id)} onBlur={() => setHovered(null)}>
+            <button type="button" disabled={busy} aria-pressed={isSel} className={`relative w-full rounded-lg border bg-[var(--bg-sidebar)] hover:bg-[var(--bg-elevated)] p-2 text-left disabled:opacity-50 cursor-pointer active:scale-[0.98] transition-all ${isSel ? "border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/40" : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[0.5px]"}`} onClick={() => setSelected(clip)} onMouseEnter={() => setHovered(clip.id)} onMouseLeave={() => setHovered(null)} onFocus={() => setHovered(clip.id)} onBlur={() => setHovered(null)}>
+              {isSel && (
+                <span aria-hidden className="absolute top-2.5 left-2.5 z-10 w-4 h-4 rounded-full bg-[var(--accent-primary)] text-white flex items-center justify-center shadow-sm">
+                  <Check size={10} strokeWidth={3} />
+                </span>
+              )}
               <div className="aspect-square overflow-hidden rounded bg-black/30">{hovered === clip.id ? <ScreenFace clip={clip} iconName="Image" accent="#A78BFA"/> : <img src={clip.frames[0]} alt="" loading="lazy" className="w-full h-full object-cover"/>}</div>
               <span className="block truncate text-[11px] mt-2" title={clip.fileName}>{clip.fileName}</span>
               <span className={`inline-block mt-0.5 px-1.5 py-px rounded text-[9.5px] font-medium ${clip.frameCount > 1 ? "bg-[var(--accent-soft)] text-[var(--accent-text)]" : "text-[var(--text-muted)]"}`}>{clip.frameCount > 1 ? "Animated" : "Image"}</span>
@@ -138,7 +195,12 @@ export function MediaLibrary({ clips, onStored, onUse, onClose }: Props) {
             <button type="button" aria-label={`${prefs.favorites.includes(clip.id) ? "Unfavorite" : "Favorite"} ${clip.fileName}`} aria-pressed={prefs.favorites.includes(clip.id)} onClick={() => savePrefs({ ...prefs, favorites: prefs.favorites.includes(clip.id) ? prefs.favorites.filter(id => id !== clip.id) : [...prefs.favorites, clip.id] })} className={`absolute top-2.5 right-2.5 rounded-md bg-black/70 backdrop-blur-xs border border-white/10 hover:bg-black/90 text-white p-1 cursor-pointer transition-all hover:scale-110 active:scale-95 ${prefs.favorites.includes(clip.id) ? "opacity-100" : "opacity-60 group-hover:opacity-100 focus-visible:opacity-100"}`}><Star size={12} fill={prefs.favorites.includes(clip.id) ? "#FBBF24" : "none"}/></button>
           </div>
         ); })}
-        {!shown.length && <p className="col-span-full py-8 text-center text-sm text-[var(--text-secondary)]">{query ? "No matching media." : "Nothing here yet. Choose a starter animation or import an image or GIF."}</p>}
+        {!shown.length && (
+          <div className="col-span-full py-10 flex flex-col items-center justify-center gap-2 text-center text-sm text-[var(--text-secondary)]">
+            <Film size={22} className="text-[var(--text-muted)] opacity-60" />
+            <span>{query ? "No matching media." : "Nothing here yet. Choose a starter animation or import an image or GIF."}</span>
+          </div>
+        )}
       </div>
       {shown.length > limit && <button type="button" className={button} onClick={() => setLimit(n => n + 24)}>Show more ({shown.length - limit} remaining)</button>}
       </>}

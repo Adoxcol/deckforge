@@ -162,7 +162,7 @@ export const App: React.FC = () => {
 
   if (bootstrapError) {
     return (
-      <div className="h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex items-center justify-center p-8" role="alert">
+      <div className="h-screen bg-[var(--bg-app)] df-dot-grid text-[var(--text-primary)] flex items-center justify-center p-8" role="alert">
         {quitDialog}
         <div className="max-w-md w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-panel)] p-6 df-modal-surface space-y-4 text-center animate-pop-in">
           <div className="w-11 h-11 mx-auto rounded-xl bg-[var(--status-warning)]/15 border border-[var(--status-warning)]/30 text-[var(--status-warning)] flex items-center justify-center">
@@ -184,26 +184,26 @@ export const App: React.FC = () => {
 
   if (recoveryChecked && (recoveryDraft || recoveryError)) {
     return (
-      <div className="h-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex items-center justify-center p-8">
+      <div className="h-screen bg-[var(--bg-app)] df-dot-grid text-[var(--text-primary)] flex items-center justify-center p-8">
         {quitDialog}
         <section aria-labelledby="recovery-title" className="max-w-lg w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-panel)] p-6 df-modal-surface space-y-4 animate-pop-in">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-primary)]/30 text-[var(--accent-text)] flex items-center justify-center shrink-0">
               <AlertTriangle size={20} />
             </div>
-            <h1 id="recovery-title" className="text-lg font-bold">{recoveryDraft ? "Recover unsaved edits?" : "Could not read recovery draft"}</h1>
+            <h1 id="recovery-title" className="text-lg font-bold tracking-tight">{recoveryDraft ? "Recover unsaved edits?" : "Could not read recovery draft"}</h1>
           </div>
           {recoveryDraft && <p className="text-xs leading-relaxed text-[var(--text-secondary)]">{recoveryDraft.draft.profiles.length} profiles captured {new Date(recoveryDraft.draft.updatedAtMs).toLocaleString()}. Restore opens them as unsaved editor drafts. Saved profiles and the deck stay unchanged until you Save or Apply.</p>}
           {recoveryDraft?.savedProfilesChanged && <p className="text-xs leading-relaxed text-[var(--status-warning)] bg-[var(--status-warning)]/10 border border-[var(--status-warning)]/30 rounded-lg px-3 py-2">Saved profiles have changed since this draft began. Restoring replaces the editor contents with the recovered version; review it before saving. Undo returns to the loaded saved profiles.</p>}
           {recoveryError && <p role="alert" className="text-xs text-[var(--status-error)] break-words">{recoveryError}</p>}
-          {!recoveryDraft && <p className="text-xs leading-relaxed text-[var(--text-secondary)]">The file is preserved at <code className="text-[var(--text-primary)]">%APPDATA%\DeckForge\profile-draft.json</code>. Retry reading it, or discard this recovery copy to open saved profiles.</p>}
-          <div className="flex flex-wrap gap-2.5 pt-1 text-xs">
+          {!recoveryDraft && <p className="text-xs leading-relaxed text-[var(--text-secondary)]">The file is preserved at <code className="text-[var(--text-primary)] px-1.5 py-0.5 rounded bg-[var(--bg-input)] border border-[var(--border-subtle)]">%APPDATA%\DeckForge\profile-draft.json</code>. Retry reading it, or discard this recovery copy to open saved profiles.</p>}
+          <div className="flex flex-wrap gap-2.5 pt-2 border-t border-[var(--border-subtle)] text-xs">
             {recoveryDraft ? (
               <button type="button" autoFocus disabled={recoveryBusy} className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] font-semibold text-white cursor-pointer disabled:opacity-40 df-cta transition-all" onClick={() => resolveRecovery(true)}>Restore draft</button>
             ) : (
               <button type="button" disabled={recoveryBusy} className="h-9 px-4 rounded-lg border border-[var(--border-strong)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] font-medium cursor-pointer disabled:opacity-40 transition-colors" onClick={() => { setRecoveryChecked(false); setRecoveryError(null); setBootstrapAttempt(n => n + 1); }}>Retry recovery</button>
             )}
-            <button type="button" disabled={recoveryBusy} className="h-9 px-4 rounded-lg border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer disabled:opacity-40 transition-colors" onClick={() => resolveRecovery(false)}>Discard draft</button>
+            <button type="button" disabled={recoveryBusy} className="h-9 px-4 rounded-lg border border-[var(--border-subtle)] hover:border-[var(--status-error)]/45 hover:bg-[var(--status-error)]/10 font-medium text-[var(--text-secondary)] hover:text-[var(--status-error)] cursor-pointer disabled:opacity-40 transition-colors" onClick={() => resolveRecovery(false)}>Discard draft</button>
           </div>
         </section>
       </div>
@@ -212,7 +212,7 @@ export const App: React.FC = () => {
 
   if (!recoveryChecked || !activeDevice || !activeProfile || !activePage || !activeKey) {
     return (
-      <div className="h-screen w-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex items-center justify-center p-6">
+      <div className="h-screen w-screen bg-[var(--bg-app)] df-dot-grid text-[var(--text-primary)] flex items-center justify-center p-6">
         {quitDialog}
         <div className="flex flex-col items-center gap-4 text-center animate-fade-in">
           <div aria-hidden className="w-10 h-10 rounded-xl bg-[var(--accent-primary)] p-2 grid grid-cols-2 gap-1 shadow-[0_4px_20px_rgba(124,131,247,0.35)]">
@@ -234,10 +234,18 @@ export const App: React.FC = () => {
     <div className="h-screen w-screen bg-[var(--bg-app)] text-[var(--text-primary)] flex flex-col overflow-hidden select-none">
       {quitDialog}
       {(!savedLocally || draftStatus.error) && (
-        <div role={draftStatus.error ? "alert" : "status"} aria-live="polite" className="px-4 py-1.5 text-[11.5px] bg-[var(--bg-panel)] border-b border-[var(--border-subtle)] text-[var(--text-secondary)] flex items-center gap-2.5 shrink-0 animate-fade-in">
-          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${draftStatus.error ? "bg-[var(--status-warning)]" : draftStatus.pending ? "bg-[var(--accent-primary)] animate-pulse" : "bg-[var(--status-success)]"}`} />
+        <div role={draftStatus.error ? "alert" : "status"} aria-live="polite" className={`px-4 py-1.5 text-[11.5px] border-b flex items-center gap-2.5 shrink-0 animate-fade-in ${draftStatus.error ? "bg-[var(--status-error)]/10 border-[var(--status-error)]/30 text-[var(--status-error)]" : "bg-[var(--bg-panel)] border-[var(--border-subtle)] text-[var(--text-secondary)]"}`}>
+          {draftStatus.error ? (
+            <AlertTriangle size={13} className="shrink-0" />
+          ) : (
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${draftStatus.pending ? "bg-[var(--accent-primary)] animate-pulse" : "bg-[var(--status-warning)]"}`} />
+          )}
           <span className="truncate">{draftStatus.error ? `Recovery copy could not update: ${draftStatus.error}. Retry recovery or save your profiles.` : draftStatus.pending ? "Updating recovery copy…" : "Recovery copy saved · Profile edits are still unsaved"}</span>
-          {draftStatus.error && <button type="button" className="ml-auto shrink-0 px-2.5 py-0.5 rounded-md border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 text-[var(--status-warning)] hover:bg-[var(--status-warning)]/20 hover:text-[var(--text-primary)] cursor-pointer font-medium transition-colors" onClick={draftWriter.retry}>Retry recovery copy</button>}
+          {draftStatus.error ? (
+            <button type="button" className="ml-auto shrink-0 px-2.5 py-0.5 rounded-md border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 text-[var(--status-warning)] hover:bg-[var(--status-warning)]/20 hover:text-[var(--text-primary)] cursor-pointer font-medium transition-colors" onClick={draftWriter.retry}>Retry recovery copy</button>
+          ) : (
+            <button type="button" className="ml-auto shrink-0 px-2.5 py-0.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] cursor-pointer font-medium transition-colors" onClick={() => void handleSaveLocally()}>Save now</button>
+          )}
         </div>
       )}
       {Object.entries(saveQueues).map(([name, queue]) => {
@@ -254,7 +262,11 @@ export const App: React.FC = () => {
                 : "bg-[var(--accent-soft)] border-[var(--accent-primary)]/30 text-[var(--accent-text)]"
             }`}
           >
-            <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-current animate-pulse" />
+            {status.error ? (
+              <AlertTriangle size={13} className="shrink-0" />
+            ) : (
+              <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-current animate-pulse" />
+            )}
             <span className="truncate">{status.error ? `${name} not saved: ${status.error}. Your edits remain in this session.` : `Saving ${name.toLowerCase()}…`}</span>
             {status.error && <button type="button" className="ml-auto shrink-0 px-2.5 py-0.5 rounded-md border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 text-[var(--status-warning)] hover:bg-[var(--status-warning)]/20 hover:text-white font-semibold cursor-pointer transition-colors" onClick={queue.retry}>Retry save</button>}
           </div>
@@ -281,8 +293,8 @@ export const App: React.FC = () => {
       {/* Transient Bottom-Right Toast */}
       {toastMessage && (
         <div
-          role="status"
-          aria-live="polite"
+          role={toastMessage.kind === "warning" ? "alert" : "status"}
+          aria-live={toastMessage.kind === "warning" ? "assertive" : "polite"}
           className={`fixed bottom-14 right-5 z-[95] flex items-center gap-2.5 pl-2.5 pr-2 py-2 rounded-xl bg-[var(--bg-elevated)]/95 backdrop-blur-md border ring-1 ring-white/[0.06] shadow-[0_14px_36px_rgba(0,0,0,0.58)] text-[12.5px] font-medium text-[var(--text-primary)] max-w-md animate-slide-up ${
             toastMessage.kind === "warning"
               ? "border-[var(--status-warning)]/45"
@@ -380,7 +392,7 @@ export const App: React.FC = () => {
                 <Icon size={18} strokeWidth={isActive ? 2.1 : 1.75} />
                 <span
                   aria-hidden
-                  className="pointer-events-none absolute left-full ml-3 z-50 px-2.5 py-1 rounded-md bg-[var(--bg-elevated)]/95 backdrop-blur-md border border-[var(--border-strong)] shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-[11.5px] font-medium text-[var(--text-primary)] whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-150"
+                  className="pointer-events-none absolute left-full ml-3 z-50 px-2.5 py-1 rounded-md bg-[var(--bg-elevated)]/95 backdrop-blur-md border border-[var(--border-strong)] ring-1 ring-white/[0.06] shadow-[0_8px_24px_rgba(0,0,0,0.45)] text-[11.5px] font-medium text-[var(--text-primary)] whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-150"
                 >
                   {tab.label}
                 </span>
@@ -390,7 +402,7 @@ export const App: React.FC = () => {
         })}
       </nav>
       <div className="flex-1 min-w-0 min-h-0 flex flex-col">
-      <header className="h-12 bg-[var(--bg-app)] border-b border-[var(--border-subtle)] px-4 flex items-center justify-between gap-3 shrink-0">
+      <header className="h-12 bg-[var(--bg-sidebar)]/45 border-b border-[var(--border-subtle)] px-4 flex items-center justify-between gap-3 shrink-0">
         {(() => {
           const navList = [...NAV_ITEMS, { id: "settings" as NavScreenId, label: "Settings", icon: Settings }];
           const currentNav = navList.find((n) => n.id === activeScreen);
@@ -475,7 +487,7 @@ export const App: React.FC = () => {
           {/* CENTER WORKSPACE COLUMN: Toolbar + Hardware Bezel + Bottom Action Library Drawer */}
           <main className="min-h-0 flex flex-col justify-between bg-[var(--bg-app)] overflow-hidden">
             {/* Top Workspace Toolbar */}
-            <WorkspaceToolbar activeDevice={activeDevice} activeProfile={activeProfile} canvasZoom={canvasZoom} connectedDevices={connectedDevices} handleApplyToDevice={handleApplyToDevice} handleSaveLocally={handleSaveLocally} setCanvasZoom={setCanvasZoom} setSelectedDeviceId={setSelectedDeviceId} setSelectedKeyIdx={setSelectedKeyIdx} setSurface={setSurface} setSurfaceIndex={setSurfaceIndex} />
+            <WorkspaceToolbar activeDevice={activeDevice} activeProfile={activeProfile} canvasZoom={canvasZoom} connectedDevices={connectedDevices} handleApplyToDevice={handleApplyToDevice} handleSaveLocally={handleSaveLocally} hasUnsavedChanges={!savedLocally} setCanvasZoom={setCanvasZoom} setSelectedDeviceId={setSelectedDeviceId} setSelectedKeyIdx={setSelectedKeyIdx} setSurface={setSurface} setSurfaceIndex={setSurfaceIndex} />
 
             {/* Central Hardware Bezel Stage */}
             <DeckStage activeDevice={activeDevice} activeKey={activeKey} activePage={activePage} activeProfile={activeProfile} canvasZoom={canvasZoom} clipFor={stageCallbacks.clipFor} face={face} handleAddPage={stageCallbacks.handleAddPage} ingestFile={stageCallbacks.ingestFile} livePressedKeyIdx={livePressedKeyIdx} liveEncoderEvent={liveEncoderEvent} liveTouchZoneIdx={liveTouchZoneIdx} selectedPageIdx={selectedPageIdx} setSelectedKeyIdx={setSelectedKeyIdx} setSelectedPageIdx={setSelectedPageIdx} setSurface={setSurface} setSurfaceIndex={setSurfaceIndex} setTemplatesOpen={setTemplatesOpen} surface={surface} surfaceIndex={surfaceIndex} onDropAction={stageCallbacks.onDropAction} onMoveKey={stageCallbacks.onMoveKey} onMoveKeyToPage={stageCallbacks.onMoveKeyToPage} autoSwitchRules={autoSwitchRules} saveRules={stageCallbacks.saveRules} />

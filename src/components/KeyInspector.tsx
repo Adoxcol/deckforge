@@ -9,7 +9,7 @@ import { ActionBinding, ObsConnection, actionNeedsParam, splitStoredBinding } fr
 import { useCatalog } from "./ActionDrawer";
 import { ActionTemplate } from "../data/actionCatalog";
 import { ToggleSwitch } from "./ToggleSwitch";
-import { Check, ClipboardPaste, Copy, Play, Star, Trash2 } from "lucide-react";
+import { Check, ClipboardPaste, Copy, Play, Search, Star, Trash2, X } from "lucide-react";
 import {
   DEFAULT_KNOB_LED_COLORS,
   type DeckFaceState,
@@ -135,6 +135,11 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
 }) => {
   const [library, setLibrary] = React.useState<{ use: (clip: MediaPreview) => void } | null>(null);
   const [previewDrop, setPreviewDrop] = React.useState(false);
+  const [iconQuery, setIconQuery] = React.useState("");
+  const filteredIcons = React.useMemo(() => {
+    const q = iconQuery.trim().toLowerCase();
+    return q ? AVAILABLE_ICON_NAMES.filter((name) => name.toLowerCase().includes(q)) : AVAILABLE_ICON_NAMES;
+  }, [iconQuery]);
   const titleId = React.useId();
   const zoneLabelId = React.useId();
   const zoneValueId = React.useId();
@@ -585,14 +590,34 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
           <ObsConnection obsSettings={obsSettings} onSave={saveObs} />
         )}
 
-        {/* Segmented Tabs: General (Action) | Icon (Appearance) | Style (Behavior) */}
-        <div role="tablist" aria-label="Button properties" className="grid grid-cols-3 gap-0.5 bg-[var(--bg-input)] border border-[var(--border-subtle)] p-0.5 rounded-md">
+        {/* Segmented Tabs: General (Action) | Icon (Appearance) | Advanced (Behavior) */}
+        <div
+          role="tablist"
+          aria-label="Button properties"
+          onKeyDown={(e) => {
+            const tabs = ["Action", "Appearance", "Behavior"] as const;
+            const idx = tabs.indexOf(inspectorTab);
+            let nextIdx = -1;
+            if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") nextIdx = 0;
+            else if (e.key === "End") nextIdx = tabs.length - 1;
+            if (nextIdx !== -1) {
+              e.preventDefault();
+              const nextTab = tabs[nextIdx];
+              setInspectorTab(nextTab);
+              document.getElementById(`inspector-tab-${nextTab}`)?.focus();
+            }
+          }}
+          className="grid grid-cols-3 gap-0.5 bg-[var(--bg-input)] border border-[var(--border-subtle)] p-0.5 rounded-md"
+        >
           {(["Action", "Appearance", "Behavior"] as const).map((tab) => (
             <button
               key={tab}
               id={`inspector-tab-${tab}`}
               type="button"
               role="tab"
+              tabIndex={inspectorTab === tab ? 0 : -1}
               aria-selected={inspectorTab === tab}
               aria-controls={`inspector-panel-${tab}`}
               onClick={() => setInspectorTab(tab)}
@@ -602,14 +627,17 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                   : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel)]"
               }`}
             >
-              {tab === "Action" ? "General" : tab === "Appearance" ? "Icon" : "Style"}
+              {tab === "Action" ? "General" : tab === "Appearance" ? "Icon" : "Advanced"}
             </button>
           ))}
         </div>
 
         {inspectorTab === "Action" && (
           <div id="inspector-panel-Action" role="tabpanel" aria-labelledby="inspector-tab-Action" className="flex flex-col gap-3 animate-fade-in">
-            <p className="text-[11px] leading-relaxed text-[var(--text-muted)] px-0.5">
+            <div className="flex items-center justify-between px-0.5">
+              <span className="text-[11px] font-semibold text-[var(--text-secondary)]">Gestures</span>
+            </div>
+            <p className="text-[11px] leading-relaxed text-[var(--text-muted)] px-0.5 -mt-1.5">
               A double-press waits a moment so it can be told apart from a tap. A hold runs when the key stays down.
             </p>
             <div className="p-2.5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-1.5">
@@ -662,6 +690,9 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
             {!activeKey.actionId.startsWith("obs.") && [activeKey.doublePress?.actionId, activeKey.hold?.actionId].some((action) => action?.startsWith("obs.")) && (
               <ObsConnection obsSettings={obsSettings} onSave={saveObs} />
             )}
+            <div className="pt-1 border-t border-[var(--border-subtle)]/70">
+              <span className="text-[11px] font-semibold text-[var(--text-secondary)] px-0.5">Key Face</span>
+            </div>
             <div className="p-2.5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-2.5">
               {/* Show Title Toggle */}
               <div className="flex items-center justify-between">
@@ -764,10 +795,35 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
         )}
 
         {inspectorTab === "Appearance" && (
-          <div id="inspector-panel-Appearance" role="tabpanel" aria-labelledby="inspector-tab-Appearance" className="flex flex-col gap-2 animate-fade-in">
-            <span className="text-xs text-[var(--text-secondary)]">Choose Key Icon (Lucide Vector)</span>
+          <div id="inspector-panel-Appearance" role="tabpanel" aria-labelledby="inspector-tab-Appearance" className="flex flex-col gap-2.5 animate-fade-in">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs text-[var(--text-secondary)]">Vector Icons</span>
+              <span className="text-[10px] font-mono tabular-nums text-[var(--text-muted)]">{filteredIcons.length}</span>
+            </div>
+            <div className="flex items-center gap-2 h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/20 transition-all">
+              <Search size={13} className="text-[var(--text-muted)] shrink-0" />
+              <input
+                aria-label="Search vector icons"
+                value={iconQuery}
+                onChange={(e) => setIconQuery(e.target.value)}
+                placeholder="Filter icons (Mic, Play, Cpu…)"
+                className="flex-1 min-w-0 bg-transparent outline-none focus-ring-none text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+              />
+              {iconQuery && (
+                <button
+                  type="button"
+                  aria-label="Clear vector icon search"
+                  onClick={() => setIconQuery("")}
+                  className="p-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer transition-colors"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
             <div className="grid grid-cols-5 gap-1.5 max-h-48 overflow-y-auto p-2 bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-md">
-              {AVAILABLE_ICON_NAMES.map((ico) => (
+              {filteredIcons.length === 0 ? (
+                <span className="col-span-5 text-[11px] text-[var(--text-muted)] p-2 text-center">No icons match “{iconQuery.trim()}”.</span>
+              ) : filteredIcons.map((ico) => (
                 <button
                   key={ico}
                   type="button"
@@ -785,12 +841,14 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                 </button>
               ))}
             </div>
-            <BrandIconPicker
-              onPick={(file, icon) => {
-                void ingestFile(file, "key", activeKey.index);
-                triggerToast(`Set the ${icon.title} logo on key #${activeKey.index + 1}`, "success");
-              }}
-            />
+            <div className="pt-1 border-t border-[var(--border-subtle)]">
+              <BrandIconPicker
+                onPick={(file, icon) => {
+                  void ingestFile(file, "key", activeKey.index);
+                  triggerToast(`Set the ${icon.title} logo on key #${activeKey.index + 1}`, "success");
+                }}
+              />
+            </div>
           </div>
         )}
 

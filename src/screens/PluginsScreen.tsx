@@ -195,12 +195,33 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
             DeckForge runs Stream Dock and Stream Deck plugins. Turn one on, then pick its actions for a key.
           </p>
         </div>
-        <div role="tablist" aria-label="Plugin sections" className="flex gap-1 bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] p-1 rounded-lg shrink-0">
-          {(["Installed plugins", "Browse", "Built-in actions"] as const).map((t) => (
+        <div
+          role="tablist"
+          aria-label="Plugin sections"
+          onKeyDown={(e) => {
+            const tabs: PluginTab[] = ["Installed plugins", "Browse", "Built-in actions"];
+            const idx = tabs.indexOf(tab);
+            let nextIdx = -1;
+            if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+            else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+            else if (e.key === "Home") nextIdx = 0;
+            else if (e.key === "End") nextIdx = tabs.length - 1;
+            if (nextIdx !== -1) {
+              e.preventDefault();
+              const nextTab = tabs[nextIdx];
+              setTab(nextTab);
+              document.getElementById(`plugin-tab-${nextIdx}`)?.focus();
+            }
+          }}
+          className="flex gap-1 bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] p-1 rounded-lg shrink-0"
+        >
+          {(["Installed plugins", "Browse", "Built-in actions"] as const).map((t, idx) => (
             <button
               key={t}
+              id={`plugin-tab-${idx}`}
               type="button"
               role="tab"
+              tabIndex={tab === t ? 0 : -1}
               aria-selected={tab === t}
               onClick={() => setTab(t)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all border ${
@@ -216,7 +237,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
       </div>
 
       {tab === "Installed plugins" && (
-        <>
+        <div key="installed" className="flex flex-col gap-5 animate-fade-in">
           <div className="flex items-center justify-between flex-wrap gap-3 text-xs text-[var(--text-secondary)]">
             <span>
               {plugins.length} found in the Stream Dock, Stream Deck and DeckForge plugin folders.
@@ -260,9 +281,15 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
             </div>
           </div>
           {plugins.length === 0 && (
-            <div className="p-6 rounded-xl border border-dashed border-[var(--border-subtle)] text-sm text-[var(--text-secondary)] text-center">
-              No plugins found. Install them with the Stream Dock app, or copy a <code>.sdPlugin</code> folder into
-              <code> %APPDATA%\DeckForge\plugins</code>.
+            <div className="p-8 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-panel)]/35 flex flex-col items-center gap-2 text-center">
+              <div className="w-10 h-10 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-muted)] flex items-center justify-center">
+                <Puzzle size={18} />
+              </div>
+              <div className="text-sm font-medium text-[var(--text-primary)]">No plugins found</div>
+              <p className="text-xs text-[var(--text-secondary)] max-w-md leading-relaxed">
+                Install them with the Stream Dock app, or copy a <code>.sdPlugin</code> folder into{" "}
+                <code>%APPDATA%\DeckForge\plugins</code>.
+              </p>
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -329,11 +356,11 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
             Plugins that need Node.js use the one installed on this PC. Plugin settings pages are not shown yet, so plugins
             that must be set up there use their default settings.
           </p>
-        </>
+        </div>
       )}
 
       {tab === "Browse" && (
-        <>
+        <div key="browse" className="flex flex-col gap-5 animate-fade-in">
           <form
             className="flex gap-2"
             onSubmit={(e) => {
@@ -376,11 +403,15 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
             </div>
           )}
           {results && results.length === 0 && !searching && (
-            <div className="p-6 rounded-xl border border-dashed border-[var(--border-subtle)] text-sm text-[var(--text-secondary)] text-center">Nothing found.</div>
+            <div className="p-8 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-panel)]/35 flex flex-col items-center gap-1.5 text-center">
+              <Search size={18} className="text-[var(--text-muted)] mb-0.5" />
+              <div className="text-sm font-medium text-[var(--text-primary)]">Nothing found</div>
+              <p className="text-xs text-[var(--text-secondary)]">Try a broader keyword like “obs”, “spotify”, or “timer”.</p>
+            </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {(results ?? []).map((r) => (
-              <div key={r.repo} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-md transition-all flex flex-col gap-2">
+              <div key={r.repo} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-md df-card-surface transition-all flex flex-col gap-2">
                 <div className="flex items-start gap-3">
                   {r.ownerAvatar ? (
                     <img src={r.ownerAvatar} alt="" className="w-8 h-8 rounded-md shrink-0" />
@@ -399,7 +430,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
                   <button
                     type="button"
                     onClick={() => deckforgeApi.pluginOpenPage(r.url).catch((e) => notify(errorText(e), "warning"))}
-                    className="h-8 px-3 rounded-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] text-xs flex items-center gap-1.5 cursor-pointer transition-colors"
+                    className="h-8 px-3 rounded-md border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] text-xs flex items-center gap-1.5 cursor-pointer transition-all"
                   >
                     <ExternalLink size={12} /> Open page
                   </button>
@@ -407,7 +438,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
                     type="button"
                     disabled={installing !== null}
                     onClick={() => void installRepo(r.repo)}
-                    className="h-8 px-3 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50 transition-colors"
+                    className="h-8 px-3 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] text-xs font-semibold text-white flex items-center gap-1.5 cursor-pointer disabled:opacity-50 df-cta transition-all"
                   >
                     <Download size={12} /> {installing === r.repo ? "Downloading…" : "Install"}
                   </button>
@@ -415,13 +446,13 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
               </div>
             ))}
           </div>
-        </>
+        </div>
       )}
 
       {tab === "Built-in actions" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div key="builtin" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in">
           {builtIns.map((plug) => (
-            <div key={plug.id} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] df-card-surface flex flex-col justify-between gap-3 transition-colors">
+            <div key={plug.id} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-md df-card-surface flex flex-col justify-between gap-3 transition-all">
               <div>
                 <span className="font-bold text-sm">{plug.name}</span>
                 <p className="text-xs text-[var(--text-secondary)] mt-2 leading-relaxed">{plug.description}</p>
@@ -433,14 +464,13 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
       )}
 
       {confirming && (
-        <div className="fixed inset-0 z-[80] bg-black/65 backdrop-blur-[2px] grid place-items-center p-4 animate-fade-in" onMouseDown={() => setConfirming(null)}>
+        <div className="fixed inset-0 z-[80] bg-black/65 backdrop-blur-[2px] grid place-items-center p-4 animate-fade-in" onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirming(null); }}>
           <div
             ref={confirmRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="plugin-confirm-title"
             className="w-full max-w-md rounded-2xl bg-[var(--bg-panel)] border border-[var(--border-strong)] p-5 flex flex-col gap-3 df-modal-surface animate-pop-in"
-            onMouseDown={(e) => e.stopPropagation()}
           >
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-primary)]/35 text-[var(--accent-text)] flex items-center justify-center shrink-0">

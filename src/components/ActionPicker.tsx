@@ -20,7 +20,8 @@ export const ActionPicker: React.FC<{
   choices: PickerChoice[];
   onChange: (id: string) => void;
   onOpen?: () => void;
-}> = ({ value, choices, onChange, onOpen }) => {
+  ariaLabel?: string;
+}> = ({ value, choices, onChange, onOpen, ariaLabel }) => {
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [cursor, setCursor] = React.useState(0);
@@ -104,6 +105,7 @@ export const ActionPicker: React.FC<{
       <button
         ref={buttonRef}
         type="button"
+        aria-label={ariaLabel ? `${ariaLabel}: ${current ? current.actionLabel : value || "Choose an action"}` : undefined}
         aria-expanded={open}
         aria-haspopup="listbox"
         aria-controls={open ? `${pickerId}-listbox` : undefined}
@@ -118,7 +120,7 @@ export const ActionPicker: React.FC<{
             event.preventDefault();
           }
         }}
-        className="w-full h-8 pl-2 pr-1.5 rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus-visible:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none flex items-center gap-2 cursor-pointer transition-colors"
+        className="w-full h-8 pl-2 pr-1.5 rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]/40 focus-visible:border-[var(--accent-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/40 text-xs text-[var(--text-primary)] outline-none flex items-center gap-2 cursor-pointer transition-all"
       >
         {current?.iconName && <DeckIcon name={current.iconName} size={13} className="shrink-0 text-[var(--text-secondary)]" />}
         <span className="truncate text-left flex-1">{current ? current.actionLabel : value || "Choose an action"}</span>

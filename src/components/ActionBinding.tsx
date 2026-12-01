@@ -1,3 +1,4 @@
+import { Radio } from "lucide-react";
 import { AppAudioTarget } from "./AppAudioTarget";
 import React from "react";
 import type { ObsSettings } from "../types/deckforge";
@@ -158,9 +159,10 @@ export const ActionBinding: React.FC<{
   const showRecord = actionId === "custom.hotkey" || actionId === "sys.hotkey";
   const showPresets = showRecord;
   return (
-    <div className="p-2.5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-2">
-      <label className="text-[11px] font-semibold text-[var(--text-primary)]">{label}</label>
+    <div className={`p-2.5 rounded-lg bg-[var(--bg-panel)] border df-card-surface flex flex-col gap-2 transition-colors ${recording ? "border-[var(--status-error)]/60 ring-1 ring-[var(--status-error)]/25" : "border-[var(--border-subtle)]"}`}>
+      <span className="text-[11px] font-semibold text-[var(--text-primary)]">{label}</span>
       <ActionPicker
+        ariaLabel={label}
         value={choices.some((choice) => choice.id === actionId) ? actionId : actionId || "custom.hotkey"}
         choices={choices}
         onOpen={onBrowse}
@@ -240,7 +242,10 @@ export const ObsConnection: React.FC<{
   onSave: (settings: ObsSettings) => void;
 }> = ({ obsSettings, onSave }) => (
   <div className="p-2.5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-2">
-    <div className="text-[11px] font-semibold text-[var(--text-primary)]">OBS WebSocket</div>
+    <div className="flex items-center gap-1.5 text-[11px] font-semibold text-[var(--text-primary)]">
+      <Radio size={12} className="text-[var(--accent-text)] shrink-0" />
+      <span>OBS WebSocket</span>
+    </div>
     <p className="text-[10.5px] leading-relaxed text-[var(--text-secondary)]">
       In OBS, open Tools, then WebSocket Server Settings, and turn the server on. The usual address is ws://127.0.0.1:4455.
     </p>

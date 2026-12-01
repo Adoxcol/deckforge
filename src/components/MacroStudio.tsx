@@ -174,15 +174,35 @@ export const MacroStudio: React.FC<{
       </aside>
 
       <main className="min-h-0 overflow-y-auto p-5 flex flex-col gap-4 df-dot-grid">
-        {macro && (
+        {!macro ? (
+          <div className="my-auto mx-auto max-w-sm w-full rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-panel)]/90 df-card-surface p-6 text-center flex flex-col items-center gap-3 animate-pop-in">
+            <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] border border-[var(--accent-primary)]/35 text-[var(--accent-text)] flex items-center justify-center">
+              <Zap size={18} />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-[var(--text-primary)]">No macro chain selected</h2>
+              <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed">
+                Create a chain to combine shortcuts, delays, app launches, and profile switches on a single key.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={createMacro}
+              className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer df-cta active:scale-[0.98] transition-all"
+            >
+              <Plus size={14} />
+              New chain
+            </button>
+          </div>
+        ) : (
           <>
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex-1 min-w-0">
+            <div className="flex items-start justify-between gap-4 flex-wrap">
+              <div className="flex-1 min-w-[220px]">
                 <input
                   aria-label="Macro chain name"
                   value={macro.name}
                   onChange={(event) => updateMacro((current) => ({ ...current, name: event.target.value, lastEditedMs: Date.now() }))}
-                  className="w-full bg-transparent hover:bg-[var(--bg-panel)]/50 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--border-subtle)] text-xl font-bold text-[var(--text-primary)] outline-none transition-colors"
+                  className="w-full bg-transparent hover:bg-[var(--bg-panel)]/50 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--border-subtle)] text-xl font-bold tracking-tight text-[var(--text-primary)] outline-none transition-colors"
                 />
                 <input
                   aria-label="Macro chain description"
@@ -193,21 +213,23 @@ export const MacroStudio: React.FC<{
                   className="w-full mt-1 bg-transparent hover:bg-[var(--bg-panel)]/50 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] outline-none transition-colors"
                 />
               </div>
-              <button
-                type="button"
-                onClick={() => onRun(macro)}
-                className="h-9 px-4 rounded-lg bg-[var(--status-success)] hover:brightness-110 active:scale-[0.98] text-[#062117] text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-all"
-              >
-                <Play size={13} />
-                Run chain
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <button type="button" onClick={onStop} className="h-9 px-3 rounded-lg border border-[var(--status-error)]/55 hover:bg-[var(--status-error)]/10 active:scale-[0.98] text-xs text-[var(--status-error)] font-medium cursor-pointer shrink-0 transition-all">
+                  Stop running chain
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onRun(macro)}
+                  className="h-9 px-4 rounded-lg bg-[var(--status-success)] hover:brightness-110 active:scale-[0.98] text-[#062117] text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 shadow-[0_2px_10px_rgba(63,200,138,0.28)] transition-all"
+                >
+                  <Play size={13} fill="currentColor" />
+                  Run chain
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
-              <span>One chain at a time. Extra starts are rejected. Limit: 256 blocks and 60 seconds.</span>
-              <button type="button" onClick={onStop} className="h-8 px-3 rounded-md border border-[var(--status-error)]/60 hover:bg-[var(--status-error)]/10 active:scale-[0.98] text-[var(--status-error)] font-medium cursor-pointer shrink-0 transition-all">
-                Stop running chain
-              </button>
+            <div className="text-[11.5px] text-[var(--text-muted)]">
+              One chain at a time. Extra starts are rejected. Limit: 256 blocks and 60 seconds.
             </div>
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/90 df-card-surface p-3.5">
               <div className="flex items-center justify-between mb-2">
@@ -351,7 +373,7 @@ export const MacroStudio: React.FC<{
           )}
         </div>
         {macro && step ? (
-          <>
+          <div key={`${macro.id}-${selectedStepIdx}`} className="flex flex-col gap-3 animate-fade-in">
             <div className="flex flex-col gap-1">
               <label htmlFor={blockNameId} className="text-[11px] text-[var(--text-secondary)]">Name</label>
               <input
@@ -512,7 +534,7 @@ export const MacroStudio: React.FC<{
                 <Trash2 size={14} />
               </button>
             </div>
-          </>
+          </div>
         ) : (
           <p className="text-xs text-[var(--text-secondary)]">Select a block in the chain, or add one from the row below the graph.</p>
         )}
@@ -530,7 +552,11 @@ export const MacroStudio: React.FC<{
           </div>
         )}
         {runReport && runReport.macroId === macro?.id && (
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] p-2.5 text-[11px] font-mono text-[var(--text-secondary)] flex flex-col gap-1">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-app)] df-card-surface p-2.5 text-[11px] font-mono text-[var(--text-secondary)] flex flex-col gap-1.5 animate-fade-in">
+            <div className="flex items-center justify-between text-[10.5px] font-sans font-semibold text-[var(--text-muted)] pb-1 border-b border-[var(--border-subtle)]/70">
+              <span>Last run</span>
+              <span className="font-mono tabular-nums text-[var(--text-secondary)]">{runReport.totalElapsedMs}ms</span>
+            </div>
             {runReport.stepResults.map((result) => (
               <div key={result.stepId} className="flex items-start gap-2 py-0.5">
                 <span

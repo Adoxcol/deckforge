@@ -8,16 +8,16 @@
     --bg-sidebar: #121317;
     --bg-panel: #16171C;
     --bg-elevated: #1D1F25;
-    --bg-input: #121317;
+    --bg-input: #0B0C0F;
     --border-subtle: #26282F;
     --border-strong: #353841;
     --text-primary: #EDEEF2;
-    --text-secondary: #A4A7B2;
-    --text-muted: #6F7380;
+    --text-secondary: #A7AAB6;
+    --text-muted: #848896;
     --accent-primary: #7C83F7;
     --accent-hover: #9097FA;
-    --accent-soft: #23253D;
-    --accent-text: #B4B8FC;
+    --accent-soft: #22243B;
+    --accent-text: #BAC0FF;
     --status-success: #3FC88A;
     --status-warning: #E9B663;
     --status-error: #EE6B78;
@@ -77,6 +77,11 @@
     translate: 0 0.5px;
   }
 
+  button:disabled,
+  [role="button"][aria-disabled="true"] {
+    cursor: default;
+  }
+
   button:focus-visible,
   a:focus-visible,
   summary:focus-visible,
@@ -86,6 +91,11 @@
   [role="menuitem"]:focus-visible,
   [role="option"]:focus-visible,
   [tabindex]:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+
+  input[type="color"]:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;
   }

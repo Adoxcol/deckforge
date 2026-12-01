@@ -172,7 +172,7 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
           </button>
         </div>
 
-        <div className="flex-1 min-h-0 grid grid-cols-[152px_minmax(0,1fr)_288px] xl:grid-cols-[168px_minmax(0,1fr)_316px]">
+        <div className="flex-1 min-h-0 grid grid-cols-[148px_minmax(0,1fr)_276px] lg:grid-cols-[164px_minmax(0,1fr)_304px] xl:grid-cols-[176px_minmax(0,1fr)_320px]">
           {/* Categories */}
           <div className="border-r border-[var(--border-subtle)] p-3 flex flex-col gap-0.5 overflow-y-auto">
             {TEMPLATE_CATEGORIES.map((cat) => {
@@ -208,7 +208,7 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-2 xl:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 {visible.map((tpl) => {
                   const active = tpl.id === selected.id;
                   return (
@@ -248,7 +248,7 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
           {/* Detail */}
           <div className="border-l border-[var(--border-subtle)] p-4 flex flex-col gap-3 overflow-y-auto bg-[var(--bg-sidebar)]">
             <div>
-              <div className="text-[11px] font-semibold text-[var(--text-muted)]">{selected.category}</div>
+              <span className="inline-flex w-fit items-center px-2 py-0.5 rounded-full bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[10.5px] font-medium text-[var(--text-secondary)] mb-1">{selected.category}</span>
               <div className="text-base font-semibold text-[var(--text-primary)]">{selected.name}</div>
               <div className="text-xs text-[var(--text-secondary)] mt-0.5">{selected.tagline}</div>
             </div>
@@ -323,7 +323,7 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
                 <button
                   type="button"
                   onClick={() => removeCustom(selected)}
-                  className="h-8 rounded-md border border-[var(--status-error)]/40 text-[var(--status-error)] hover:bg-[var(--status-error)]/10 text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
+                  className="h-8 rounded-md border border-[var(--status-error)]/40 text-[var(--status-error)] hover:bg-[var(--status-error)]/10 active:scale-[0.98] text-xs flex items-center justify-center gap-1.5 cursor-pointer transition-all"
                 >
                   <Trash2 size={13} /> Delete this template
                 </button>
@@ -336,6 +336,7 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
               </div>
               <div className="flex gap-2">
                 <input
+                  aria-label="Template name"
                   value={saveName}
                   onChange={(e) => setSaveName(e.target.value)}
                   placeholder={currentPage?.name ?? "Template name"}
@@ -345,7 +346,7 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
                   type="button"
                   onClick={saveCurrent}
                   disabled={!currentPage}
-                  className="h-8 px-3 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-primary)]/40 hover:bg-[var(--accent-primary)] text-[var(--accent-text)] hover:text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-colors"
+                  className="h-8 px-3 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-primary)]/40 hover:bg-[var(--accent-primary)] active:scale-[0.98] text-[var(--accent-text)] hover:text-white text-xs font-medium flex items-center gap-1.5 cursor-pointer disabled:opacity-40 transition-all"
                 >
                   <BookmarkPlus size={13} /> Save
                 </button>

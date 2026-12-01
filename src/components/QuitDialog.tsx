@@ -44,7 +44,7 @@ export function QuitDialog({ open, busy, dirty, error, onCancel, onQuit }: {
         <div className="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-[var(--border-subtle)] text-xs">
           <button type="button" autoFocus disabled={busy} onClick={onCancel} className="h-9 px-3.5 rounded-lg border border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] font-medium text-[var(--text-primary)] cursor-pointer disabled:opacity-40 transition-all">Cancel</button>
           <button type="button" disabled={busy} onClick={() => onQuit(false)} className="h-9 px-3.5 rounded-lg border border-[var(--status-error)]/50 hover:bg-[var(--status-error)]/10 active:scale-[0.98] font-medium text-[var(--status-error)] cursor-pointer disabled:opacity-40 transition-all">{dirty ? "Discard and quit" : "Quit"}</button>
-          <button type="button" disabled={busy} onClick={() => onQuit(true)} className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] font-semibold text-white cursor-pointer disabled:opacity-40 shadow-xs transition-all">{busy ? "Finishing…" : "Save and quit"}</button>
+          <button type="button" disabled={busy} onClick={() => onQuit(true)} className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] font-semibold text-white cursor-pointer disabled:opacity-40 df-cta transition-all">{busy ? "Finishing…" : "Save and quit"}</button>
         </div>
       </div>
     </div>
