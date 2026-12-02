@@ -534,7 +534,7 @@ pub async fn get_telemetry() -> Result<SystemTelemetrySnapshot, String> {
 #[tauri::command]
 pub fn hold_auto_switch(state: State<'_, SharedState>) -> Result<(), String> {
     let mut guard = state.lock_safe();
-    guard.auto_switch_hold_until_ms = now_ms().saturating_add(6000);
+    guard.hold_auto_switch(now_ms());
     Ok(())
 }
 
@@ -544,7 +544,11 @@ pub async fn save_auto_switch_rules(rules: Vec<AutoSwitchRule>, state: State<'_,
     tauri::async_runtime::spawn_blocking(move || save_setting_with(&shared, || {
         write_auto_switch_rules(&rules)?;
         Ok(rules)
-    }, |guard, value| guard.auto_switch_rules = value)).await.map_err(|err| err.to_string())?
+    }, |guard, value| {
+        guard.auto_switch_rules = value;
+        guard.auto_switch_manual_override_exe.clear();
+        guard.auto_switch_hold_until_ms = 0;
+    })).await.map_err(|err| err.to_string())?
 }
 
 #[tauri::command]

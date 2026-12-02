@@ -27,6 +27,9 @@ pub(crate) fn spawn_desktop_worker(app: tauri::AppHandle, shared: SharedState) {
                 if ignored {
                     continue;
                 }
+                if window.exe_name != stable_exe {
+                    shared.lock_safe().observe_auto_switch_app(&window.exe_name);
+                }
                 if window.exe_name != stable_exe || window.title != stable_title {
                     stable_exe = window.exe_name.clone();
                     stable_title = window.title.clone();
@@ -44,7 +47,7 @@ pub(crate) fn spawn_desktop_worker(app: tauri::AppHandle, shared: SharedState) {
                 let is_game = wants_game && crate::game_mode::foreground_is_game();
                 let switch_to = {
                     let guard = shared.lock().unwrap_or_else(|e| e.into_inner());
-                    if now < guard.auto_switch_hold_until_ms {
+                    if guard.auto_switch_suppressed(&stable_exe, now) {
                         None
                     } else {
                         auto_switch_target(
@@ -62,6 +65,11 @@ pub(crate) fn spawn_desktop_worker(app: tauri::AppHandle, shared: SharedState) {
                     let _display = DISPLAY_WRITE.lock_safe();
                     let event = {
                         let mut guard = shared.lock().unwrap_or_else(|e| e.into_inner());
+                        // A deck navigation may have happened while this worker waited
+                        // for the display lock. Keep the user's page choice.
+                        if guard.auto_switch_suppressed(&stable_exe, now_ms()) {
+                            continue;
+                        }
                         let name = guard
                             .profiles
                             .iter()

@@ -29,6 +29,8 @@ mod live_tests {
             obs: ObsSettings::default(),
             sample_after_ms: 0,
             auto_switch_hold_until_ms: 0,
+            auto_switch_foreground_exe: String::new(),
+            auto_switch_manual_override_exe: String::new(),
             custom_knob_leds_active: false,
             last_reactive_knob_leds: None,
             live_knob_led_effect: String::new(),
@@ -789,7 +791,7 @@ mod live_tests {
 
 #[cfg(test)]
 mod auto_switch_tests {
-    use super::auto_switch_target;
+    use super::{auto_switch_target, switch_active_page};
     use crate::db::{AutoSwitchRule, Profile, ProfilePage};
 
     fn page(id: &str) -> ProfilePage {
@@ -834,6 +836,28 @@ mod auto_switch_tests {
     fn page_rule_stays_put_when_that_page_is_showing() {
         let rules = [rule("obs64.exe", "stream", "scenes", 1)];
         assert_eq!(auto_switch_target(&rules, &profiles(), "stream", 1, "obs64.exe", "", false), None);
+    }
+
+    #[test]
+    fn manual_page_navigation_sticks_until_another_app_takes_focus() {
+        let shared = super::live_tests::test_state();
+        let mut state = shared.lock().unwrap();
+        state.profiles = profiles();
+        state.active_profile_id = "stream".into();
+        let rules = [rule("obs64.exe", "stream", "scenes", 1)];
+        state.observe_auto_switch_app("obs64.exe");
+        assert_eq!(auto_switch_target(&rules, &state.profiles, "stream", 0, "obs64.exe", "", false), Some(("stream".into(), 1)));
+        state.active_page_index = 1; // The rule opened Scenes.
+        switch_active_page(&mut state, "profile.next_page", "").unwrap();
+        state.hold_auto_switch(1000);
+        assert_eq!(state.active_page_index, 0);
+        assert!(state.auto_switch_suppressed("obs64.exe", 8000), "do not snap back after the old six-second hold");
+        state.observe_auto_switch_app("OBS64.EXE");
+        assert!(state.auto_switch_suppressed("obs64.exe", 8000), "case or title changes do not count as leaving the app");
+        state.observe_auto_switch_app("spotify.exe");
+        assert!(!state.auto_switch_suppressed("spotify.exe", 1200), "another app can switch immediately");
+        state.observe_auto_switch_app("obs64.exe");
+        assert!(!state.auto_switch_suppressed("obs64.exe", 1200), "returning to OBS applies its rule again");
     }
 
     #[test]

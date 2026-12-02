@@ -161,6 +161,8 @@ pub struct ManagedAppState {
     pub obs: ObsSettings,
     pub sample_after_ms: u64,
     pub auto_switch_hold_until_ms: u64,
+    pub auto_switch_foreground_exe: String,
+    pub auto_switch_manual_override_exe: String,
     pub custom_knob_leds_active: bool,
     pub last_reactive_knob_leds: Option<Vec<String>>,
     pub live_knob_led_effect: String,
@@ -249,6 +251,8 @@ impl Default for ManagedAppState {
             obs: ObsSettings::load(),
             sample_after_ms: 0,
             auto_switch_hold_until_ms: 0,
+            auto_switch_foreground_exe: String::new(),
+            auto_switch_manual_override_exe: String::new(),
             custom_knob_leds_active: false,
             last_reactive_knob_leds: None,
             live_knob_led_effect: String::new(),
@@ -264,6 +268,26 @@ impl Default for ManagedAppState {
 }
 
 impl ManagedAppState {
+    /// A manual page choice belongs to the app that was in front when it was made.
+    pub(crate) fn hold_auto_switch(&mut self, now: u64) {
+        self.auto_switch_hold_until_ms = now.saturating_add(6000);
+        self.auto_switch_manual_override_exe = self.auto_switch_foreground_exe.clone();
+    }
+
+    pub(crate) fn observe_auto_switch_app(&mut self, exe: &str) {
+        if !self.auto_switch_foreground_exe.eq_ignore_ascii_case(exe) {
+            self.auto_switch_foreground_exe = exe.to_string();
+            self.auto_switch_manual_override_exe.clear();
+            self.auto_switch_hold_until_ms = 0;
+        }
+    }
+
+    pub(crate) fn auto_switch_suppressed(&self, exe: &str, now: u64) -> bool {
+        now < self.auto_switch_hold_until_ms
+            || (!self.auto_switch_manual_override_exe.is_empty()
+                && self.auto_switch_manual_override_exe.eq_ignore_ascii_case(exe))
+    }
+
     pub(crate) fn applied_page_status(&self, device_id: &str, profile_id: &str, page: &ProfilePage) -> Option<AppliedPageStatus> {
         let applied = self.applied_layout.as_ref()?;
         Some(AppliedPageStatus {

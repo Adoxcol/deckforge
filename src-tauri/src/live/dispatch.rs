@@ -77,6 +77,7 @@ pub(crate) fn apply_navigation(
         let Some(message) = switch_active_page(&mut guard, action_id, param) else {
             return Some(Err(format!("No matching profile or page for `{param}`")));
         };
+        guard.hold_auto_switch(now_ms());
         DeckContextEvent {
             profile_id: guard.active_profile_id.clone(),
             page_index: guard.active_page_index,
