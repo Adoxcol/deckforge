@@ -143,8 +143,8 @@ export const ActionDrawer = React.memo(function ActionDrawer({
       ? `Knob #${activeEncoder.index + 1}`
       : `Key #${activeKey.index + 1}`;
   return (
-    <div className={`bg-[var(--bg-sidebar)] border-t border-[var(--border-subtle)] shrink-0 flex flex-col ${open ? "h-[248px] shadow-[0_-8px_24px_rgba(0,0,0,0.28)]" : ""}`}>
-      <div className="flex items-center gap-2 px-3 py-2 min-w-0">
+    <div className={`bg-[var(--bg-sidebar)] border-t border-[var(--border-subtle)] shrink-0 flex flex-col overflow-hidden transition-[height,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "h-[256px] shadow-[0_-8px_24px_rgba(0,0,0,0.28)]" : "h-[52px]"}`}>
+      <div className="flex items-center gap-2 px-3 h-[51px] shrink-0 min-w-0">
         <div className="relative w-48 sm:w-56 shrink-0">
           <Search
             size={14}
@@ -276,7 +276,9 @@ export const ActionDrawer = React.memo(function ActionDrawer({
                     </div>
                   </div>
                 </div>
-                <Plus size={13} className="shrink-0 text-[var(--text-muted)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" aria-hidden />
+                <span className="w-5 h-5 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-primary)]/35 flex items-center justify-center shrink-0 text-[var(--accent-text)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity" aria-hidden>
+                  <Plus size={12} />
+                </span>
               </div>
             ))
           )}

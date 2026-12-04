@@ -7,7 +7,7 @@ import { deckforgeApi } from "../bridge/tauriBridge";
 import { ACTION_DRAG_TYPE, useCatalog, type KnobPart } from "./ActionDrawer";
 import { PageApps } from "./AppRuleList";
 import type { AutoSwitchRule } from "../types/deckforge";
-import { ChevronLeft, ChevronRight, Image as ImageIcon, LayoutTemplate, Plus } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Image as ImageIcon, LayoutTemplate, Plus } from "lucide-react";
 import {
   DEFAULT_KNOB_LED_COLORS,
   type DeckFaceState,
@@ -85,14 +85,14 @@ export const DeckStage = React.memo(function DeckStage({
   const catalog = useCatalog();
   return (
     <div
-      className="min-h-0 flex-1 flex flex-col items-center px-6 py-4 overflow-y-auto df-dot-grid"
+      className="min-h-0 flex-1 flex flex-col items-center px-8 py-4 overflow-auto df-dot-grid"
       onClick={(event) => {
         const target = event.target as HTMLElement;
         if (target.closest("button, a, input, select, textarea, [role=button]")) return;
         catalog?.hide();
       }}
     >
-      <div className="my-auto w-full flex flex-col items-center gap-3.5">
+      <div className="my-auto mx-auto w-full flex flex-col items-center gap-3.5">
       <div
         style={{
           transform: `scale(${canvasZoom / 100})`,
@@ -342,7 +342,7 @@ export const DeckStage = React.memo(function DeckStage({
                     ) : (
                       <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-[10.5px] font-semibold text-[var(--text-muted)] truncate">
+                          <div className="text-[10.5px] font-semibold text-[var(--text-secondary)] truncate">
                             {tz.label}
                           </div>
                           <div
@@ -492,7 +492,7 @@ export const DeckStage = React.memo(function DeckStage({
                           boxShadow: `0 0 10px ${ledColor}66, inset 0 0 4px ${ledColor}44`,
                         }
                   }
-                  className="relative w-7 h-7 rounded-full bg-gradient-to-br from-[var(--border-strong)] to-[var(--bg-sidebar)] border-2 shrink-0 flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)] transition-[border-color,box-shadow,filter] duration-150 group-hover:brightness-110"
+                  className="relative w-7 h-7 rounded-full bg-gradient-to-b from-[#2A2D36] to-[#16181E] border-2 shrink-0 flex items-center justify-center shadow-[inset_0_1px_1px_rgba(255,255,255,0.14)] transition-[border-color,box-shadow,filter] duration-150 group-hover:brightness-110"
                 >
                   <span
                     aria-hidden
@@ -589,21 +589,24 @@ export const DeckStage = React.memo(function DeckStage({
           >
             <ChevronLeft size={13} />
           </button>
-          <select
-            aria-label="Current page"
-            value={selectedPageIdx}
-            onChange={(e) => {
-              deckforgeApi.holdAutoSwitch().catch(() => {});
-              setSelectedPageIdx(Number(e.target.value));
-            }}
-            className="bg-transparent hover:bg-[var(--bg-elevated)]/60 rounded text-xs font-medium text-[var(--text-primary)] h-6 px-2.5 outline-none focus-ring-none cursor-pointer transition-colors"
-          >
-            {activeProfile.pages.map((pg, idx) => (
-              <option key={pg.id} value={idx} className="bg-[var(--bg-panel)]">
-                {pg.name}
-              </option>
-            ))}
-          </select>
+          <div className="relative flex items-center">
+            <select
+              aria-label="Current page"
+              value={selectedPageIdx}
+              onChange={(e) => {
+                deckforgeApi.holdAutoSwitch().catch(() => {});
+                setSelectedPageIdx(Number(e.target.value));
+              }}
+              className="appearance-none bg-transparent hover:bg-[var(--bg-elevated)]/60 rounded text-xs font-medium text-[var(--text-primary)] h-6 pl-2.5 pr-6 outline-none focus-ring-none cursor-pointer transition-colors"
+            >
+              {activeProfile.pages.map((pg, idx) => (
+                <option key={pg.id} value={idx} className="bg-[var(--bg-panel)]">
+                  {pg.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={12} aria-hidden className="pointer-events-none absolute right-1.5 text-[var(--text-muted)]" />
+          </div>
           <button
             type="button"
             disabled={selectedPageIdx >= activeProfile.pages.length - 1}

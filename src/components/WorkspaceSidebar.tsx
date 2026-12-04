@@ -48,7 +48,7 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
   triggerToast,
 }: WorkspaceSidebarProps) {
   const [pickerOpen, setPickerOpen] = React.useState(false);
-  const [pickerRect, setPickerRect] = React.useState<{ left: number; top: number } | null>(null);
+  const [pickerRect, setPickerRect] = React.useState<{ left: number; top: number; maxHeight: number } | null>(null);
   const plusBtnRef = React.useRef<HTMLButtonElement>(null);
   const menuRef = React.useRef<HTMLDivElement>(null);
   const [rescanning, setRescanning] = React.useState(false);
@@ -123,9 +123,11 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
     }
     const box = plusBtnRef.current?.getBoundingClientRect();
     if (box) {
+      const top = Math.max(8, Math.min(box.bottom + 6, window.innerHeight - 240));
       setPickerRect({
         left: Math.max(8, Math.min(box.left, window.innerWidth - 264)),
-        top: Math.min(box.bottom + 6, window.innerHeight - 260),
+        top,
+        maxHeight: Math.max(180, Math.min(380, window.innerHeight - top - 12)),
       });
     }
     setPickerOpen(true);
@@ -192,7 +194,7 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
       </div>
 
       {/* Profiles Section */}
-      <div className="relative flex-1 flex flex-col pt-3.5 border-t border-[var(--border-subtle)]">
+      <div className="relative flex flex-col pt-3.5 border-t border-[var(--border-subtle)]">
         <div className="relative flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
             <span className="text-[11.5px] font-semibold tracking-wide text-[var(--text-secondary)]">Profiles</span>
@@ -238,8 +240,8 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
                     ref={menuRef}
                     role="menu"
                     aria-label="Create profile from template"
-                    style={{ left: pickerRect.left, top: pickerRect.top }}
-                    className="fixed z-[91] w-64 max-w-[calc(100vw-1rem)] max-h-[70vh] overflow-y-auto p-1.5 rounded-xl bg-[var(--bg-panel)]/95 backdrop-blur-md border border-[var(--border-strong)] shadow-2xl flex flex-col gap-0.5 animate-pop-in"
+                    style={{ left: pickerRect.left, top: pickerRect.top, maxHeight: pickerRect.maxHeight }}
+                    className="fixed z-[91] w-64 max-w-[calc(100vw-1rem)] overflow-y-auto p-1.5 rounded-xl bg-[var(--bg-panel)]/95 backdrop-blur-md border border-[var(--border-strong)] ring-1 ring-white/[0.06] shadow-2xl flex flex-col gap-0.5 animate-pop-in"
                   >
                     <div className="px-2 pt-1 pb-1.5 text-[11px] font-medium text-[var(--text-muted)]">Start a new profile from</div>
                     {STARTER_PROFILES.map((starter) => (

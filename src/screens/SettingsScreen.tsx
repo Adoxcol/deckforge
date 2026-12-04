@@ -55,7 +55,7 @@ export const SettingsScreen: React.FC<{ profiles: Profile[]; startupProfileId: s
       <div className="max-w-3xl mx-auto space-y-5 text-sm text-[var(--text-secondary)]">
         <header className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
           <div><h1 id="settings-heading" className="text-xl font-bold text-[var(--text-primary)]">{selected.name}</h1><p className="text-xs mt-1">{selected.hint}</p></div>
-          <span className="text-[11px] px-2.5 py-1 rounded-full bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">{desktop ? "Desktop app" : "Browser preview"}</span>
+          <span className="shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">{desktop ? "Desktop app" : "Browser preview"}</span>
         </header>
         {section === "general" && <div key="general" className="space-y-5 animate-fade-in">
           <section className={card} aria-labelledby="startup-heading">

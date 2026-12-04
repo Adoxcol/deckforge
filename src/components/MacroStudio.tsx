@@ -200,17 +200,19 @@ export const MacroStudio: React.FC<{
               <div className="flex-1 min-w-[220px]">
                 <input
                   aria-label="Macro chain name"
+                  placeholder="Chain name"
                   value={macro.name}
                   onChange={(event) => updateMacro((current) => ({ ...current, name: event.target.value, lastEditedMs: Date.now() }))}
-                  className="w-full bg-transparent hover:bg-[var(--bg-panel)]/50 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--border-subtle)] text-xl font-bold tracking-tight text-[var(--text-primary)] outline-none transition-colors"
+                  className="w-full bg-transparent hover:bg-[var(--bg-panel)]/50 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--border-subtle)] text-xl font-bold tracking-tight text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
                 />
                 <input
                   aria-label="Macro chain description"
+                  placeholder="Describe what this chain does…"
                   value={macro.description}
                   onChange={(event) =>
                     updateMacro((current) => ({ ...current, description: event.target.value, lastEditedMs: Date.now() }))
                   }
-                  className="w-full mt-1 bg-transparent hover:bg-[var(--bg-panel)]/50 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] outline-none transition-colors"
+                  className="w-full mt-1 bg-transparent hover:bg-[var(--bg-panel)]/50 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
                 />
               </div>
               <div className="flex items-center gap-2 shrink-0">

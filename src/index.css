@@ -13,7 +13,7 @@
     --border-strong: #353841;
     --text-primary: #EDEEF2;
     --text-secondary: #A7AAB6;
-    --text-muted: #848896;
+    --text-muted: #8A8E9D;
     --accent-primary: #7C83F7;
     --accent-hover: #9097FA;
     --accent-soft: #22243B;
@@ -132,6 +132,10 @@
   select option {
     background-color: var(--bg-panel);
     color: var(--text-primary);
+  }
+
+  dialog::backdrop {
+    animation: df-fade-in 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   .focus-ring-none:focus-visible {

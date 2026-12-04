@@ -152,13 +152,13 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
         aria-labelledby="templates-title"
         className="w-[1040px] max-w-full h-[640px] max-h-full bg-[var(--bg-app)] border border-[var(--border-strong)] rounded-2xl df-modal-surface flex flex-col overflow-hidden animate-pop-in"
       >
-        <div className="flex items-center gap-3 px-5 h-14 border-b border-[var(--border-subtle)] shrink-0">
-          <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] text-[var(--accent-text)] flex items-center justify-center">
+        <div className="flex items-center gap-3 px-5 h-14 border-b border-[var(--border-subtle)] shrink-0 bg-[var(--bg-sidebar)]">
+          <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-primary)]/30 text-[var(--accent-text)] flex items-center justify-center shrink-0">
             <LayoutTemplate size={16} />
           </div>
           <div className="flex-1 min-w-0">
             <div id="templates-title" className="text-sm font-semibold text-[var(--text-primary)]">Page templates</div>
-            <div className="text-[11px] text-[var(--text-secondary)]">
+            <div className="text-[11px] text-[var(--text-secondary)] truncate">
               Start a page from a ready-made layout in {profileName}. Every key is a real action you can still edit.
             </div>
           </div>
@@ -166,7 +166,7 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
             type="button"
             onClick={onClose}
             aria-label="Close templates"
-            className="w-8 h-8 rounded-md text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel)] flex items-center justify-center cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-lg border border-transparent hover:border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] active:scale-[0.95] flex items-center justify-center cursor-pointer transition-all"
           >
             <X size={16} />
           </button>

@@ -487,7 +487,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
   return (
     <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden lg:grid lg:grid-cols-[minmax(0,1fr)_280px] animate-screen-in">
       <div className="min-h-0 lg:overflow-y-auto px-6 py-5 flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--border-subtle)]">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">Game Mode</h1>
@@ -687,7 +687,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
                   type="button"
                   onClick={() => setPickTab(t.id)}
                   aria-pressed={pickTab === t.id}
-                  className={`h-7 px-3 rounded-md text-[12px] border cursor-pointer flex items-center gap-1.5 transition-colors ${
+                  className={`h-7 px-3 rounded-md text-[12px] tabular-nums border cursor-pointer flex items-center gap-1.5 transition-colors ${
                     pickTab === t.id ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/60 text-[var(--text-primary)] font-medium" : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                   }`}
                 >

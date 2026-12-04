@@ -202,7 +202,7 @@ export function MediaLibrary({ clips, onStored, onUse, onClose }: Props) {
           </div>
         )}
       </div>
-      {shown.length > limit && <button type="button" className={button} onClick={() => setLimit(n => n + 24)}>Show more ({shown.length - limit} remaining)</button>}
+      {shown.length > limit && <button type="button" className={`${button} self-center`} onClick={() => setLimit(n => n + 24)}>Show more ({shown.length - limit} remaining)</button>}
       </>}
       <p className="text-[10px] text-[var(--text-muted)] mt-auto">Starter pack: original DeckForge animations, CC0. Imported media stays on this computer for offline use.</p>
     </div>

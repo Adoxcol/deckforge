@@ -74,7 +74,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
             }}
             title="Rescan USB devices"
             aria-label="Rescan USB devices"
-            className="w-7 h-7 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer transition-colors"
+            className="w-7 h-7 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] active:scale-[0.95] text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer transition-all"
           >
             <RefreshCw size={13} className={rescanning ? "animate-spin" : ""} />
           </button>
@@ -210,6 +210,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
                 role="tab"
                 tabIndex={deviceDetailTab === tab ? 0 : -1}
                 aria-selected={deviceDetailTab === tab}
+                aria-controls={`device-panel-${tab}`}
                 onClick={() => setDeviceDetailTab(tab)}
                 className={`px-3.5 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all border ${
                   deviceDetailTab === tab
@@ -224,7 +225,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
         </div>
 
         {deviceDetailTab === "Overview" && (
-          <div key="Overview" className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-in">
+          <div key="Overview" id="device-panel-Overview" role="tabpanel" aria-labelledby="device-tab-Overview" className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-in">
             <div className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] df-card-surface transition-colors">
               <div className="text-[12px] text-[var(--text-secondary)]">Driver</div>
               <div className={`text-[15px] font-semibold mt-1 ${activeDevice.verifiedDriver ? "text-[var(--status-success)]" : "text-[var(--text-primary)]"}`}>
@@ -355,14 +356,14 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
                           aria-pressed={ledColor === hex}
                           onClick={() => onKnobLedChange(enc.index, hex)}
                           style={{ backgroundColor: hex }}
-                          className={`w-5 h-5 rounded cursor-pointer transition-transform ${
+                          className={`w-5 h-5 rounded-md cursor-pointer transition-transform ${
                             ledColor === hex ? "ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--bg-sidebar)] scale-110" : "border border-white/15 hover:scale-105"
                           }`}
                         />
                       ))}
                       <label
                         title="Custom RGB color"
-                        className="h-5 px-1.5 rounded bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/20 inline-flex items-center gap-1 cursor-pointer transition-all"
+                        className="h-5 px-1.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/20 inline-flex items-center gap-1 cursor-pointer transition-all"
                       >
                         <input
                           type="color"
@@ -439,7 +440,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
         )}
 
         {deviceDetailTab === "Diagnostics" && (
-          <div key="Diagnostics" className="flex flex-col gap-5 animate-fade-in">
+          <div key="Diagnostics" id="device-panel-Diagnostics" role="tabpanel" aria-labelledby="device-tab-Diagnostics" className="flex flex-col gap-5 animate-fade-in">
             <PerformancePanel />
             <div className="bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface rounded-xl p-4 flex flex-col gap-2">
               <div className="text-xs font-bold text-[var(--text-secondary)] mb-1">
@@ -476,7 +477,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
         {(deviceDetailTab === "Controls" ||
           deviceDetailTab === "Display" ||
           deviceDetailTab === "Advanced") && (
-          <div key={deviceDetailTab} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-3 animate-fade-in">
+          <div key={deviceDetailTab} id={`device-panel-${deviceDetailTab}`} role="tabpanel" aria-labelledby={`device-tab-${deviceDetailTab}`} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-3 animate-fade-in">
             <div className="flex items-center justify-between gap-3">
               <div className="text-sm font-bold text-[var(--text-primary)]">
                 {deviceDetailTab} Configuration

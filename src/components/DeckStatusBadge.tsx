@@ -124,7 +124,11 @@ export const DeckStatusBadge: React.FC<Props> = ({ onNotify, status, onRefresh }
         type="button"
         onClick={changeControl}
         disabled={!status || changingControl || status.state === "pausing"}
-        className="h-7 px-2.5 shrink-0 whitespace-nowrap rounded-md border border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[11px] font-medium text-[var(--status-warning)] hover:border-[var(--status-warning)]/60 hover:bg-[var(--status-warning)]/10 active:scale-[0.97] disabled:opacity-40 disabled:hover:border-[var(--border-subtle)] disabled:hover:bg-[var(--bg-panel)] disabled:active:scale-100 cursor-pointer disabled:cursor-default transition-all"
+        className={`h-7 px-2.5 shrink-0 whitespace-nowrap rounded-md border text-[11px] font-medium active:scale-[0.97] disabled:opacity-40 disabled:active:scale-100 cursor-pointer disabled:cursor-default transition-all ${
+          suspended
+            ? "border-[var(--status-warning)]/55 bg-[var(--status-warning)]/12 text-[var(--status-warning)] hover:bg-[var(--status-warning)]/20 hover:border-[var(--status-warning)]"
+            : "border-[var(--border-subtle)] bg-[var(--bg-panel)] text-[var(--text-secondary)] hover:text-[var(--status-warning)] hover:border-[var(--status-warning)]/55 hover:bg-[var(--status-warning)]/10 disabled:hover:text-[var(--text-secondary)] disabled:hover:border-[var(--border-subtle)] disabled:hover:bg-[var(--bg-panel)]"
+        }`}
         title={suspended ? "Close AJAZZ first, then reconnect with DeckForge" : "Release the deck so you can use AJAZZ"}
       >
         {suspended ? "Use DeckForge" : "Pause DeckForge"}

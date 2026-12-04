@@ -223,6 +223,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
               role="tab"
               tabIndex={tab === t ? 0 : -1}
               aria-selected={tab === t}
+              aria-controls={`plugin-panel-${idx}`}
               onClick={() => setTab(t)}
               className={`px-3 py-1.5 rounded-md text-xs font-medium cursor-pointer transition-all border ${
                 tab === t
@@ -237,14 +238,14 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
       </div>
 
       {tab === "Installed plugins" && (
-        <div key="installed" className="flex flex-col gap-5 animate-fade-in">
+        <div key="installed" id="plugin-panel-0" role="tabpanel" aria-labelledby="plugin-tab-0" className="flex flex-col gap-5 animate-fade-in">
           <div className="flex items-center justify-between flex-wrap gap-3 text-xs text-[var(--text-secondary)]">
             <span>
               {plugins.length} found in the Stream Dock, Stream Deck and DeckForge plugin folders.
               {legacySummary && legacySummary.namedRootProfilesCount > 0 && (
                 <>
                   {" "}
-                  <button type="button" onClick={onImportLegacy} className="underline text-[var(--accent-primary)] hover:text-[var(--accent-hover)] cursor-pointer transition-colors">
+                  <button type="button" onClick={onImportLegacy} className="underline text-[var(--accent-text)] hover:text-[var(--accent-hover)] cursor-pointer transition-colors">
                     Import Stream Dock profiles
                   </button>
                 </>
@@ -302,7 +303,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
                     {plug.icon ? (
                       <img src={plug.icon} alt="" className="w-9 h-9 rounded-md shrink-0 object-contain bg-black/20 border border-[var(--border-subtle)] p-0.5" />
                     ) : (
-                      <span className="w-9 h-9 rounded-md shrink-0 grid place-items-center bg-[var(--bg-sidebar)] text-[var(--text-secondary)]">
+                      <span className="w-9 h-9 rounded-md shrink-0 grid place-items-center bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                         <Puzzle size={18} />
                       </span>
                     )}
@@ -360,7 +361,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
       )}
 
       {tab === "Browse" && (
-        <div key="browse" className="flex flex-col gap-5 animate-fade-in">
+        <div key="browse" id="plugin-panel-1" role="tabpanel" aria-labelledby="plugin-tab-1" className="flex flex-col gap-5 animate-fade-in">
           <form
             className="flex gap-2"
             onSubmit={(e) => {
@@ -414,9 +415,9 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
               <div key={r.repo} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-md df-card-surface transition-all flex flex-col gap-2">
                 <div className="flex items-start gap-3">
                   {r.ownerAvatar ? (
-                    <img src={r.ownerAvatar} alt="" className="w-8 h-8 rounded-md shrink-0" />
+                    <img src={r.ownerAvatar} alt="" className="w-8 h-8 rounded-md shrink-0 border border-[var(--border-subtle)]" />
                   ) : (
-                    <span className="w-8 h-8 rounded-md shrink-0 grid place-items-center bg-[var(--bg-sidebar)] text-[var(--text-secondary)]"><Puzzle size={16} /></span>
+                    <span className="w-8 h-8 rounded-md shrink-0 grid place-items-center bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] text-[var(--text-secondary)]"><Puzzle size={16} /></span>
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="font-bold text-sm truncate">{r.name}</div>
@@ -450,7 +451,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
       )}
 
       {tab === "Built-in actions" && (
-        <div key="builtin" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in">
+        <div key="builtin" id="plugin-panel-2" role="tabpanel" aria-labelledby="plugin-tab-2" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-fade-in">
           {builtIns.map((plug) => (
             <div key={plug.id} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-md df-card-surface flex flex-col justify-between gap-3 transition-all">
               <div>
@@ -483,8 +484,8 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
               DeckForge can't limit what it does. Only turn on plugins you trust.
             </p>
             <p className="text-[11px] font-mono text-[var(--text-muted)] break-all bg-[var(--bg-sidebar)] px-2.5 py-1.5 rounded-md border border-[var(--border-subtle)]">{confirming.dir}</p>
-            <div className="flex justify-end gap-2 pt-2 border-t border-[var(--border-subtle)]">
-              <button type="button" autoFocus onClick={() => setConfirming(null)} className="h-8 px-3 rounded-md border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs font-medium cursor-pointer transition-colors">
+            <div className="flex justify-end gap-2 pt-3 border-t border-[var(--border-subtle)]">
+              <button type="button" autoFocus onClick={() => setConfirming(null)} className="h-9 px-3.5 rounded-lg border border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] text-xs font-medium cursor-pointer transition-all">
                 Cancel
               </button>
               <button
@@ -494,7 +495,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
                   setConfirming(null);
                   void setEnabled(plug, true);
                 }}
-                className="h-8 px-3.5 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-xs font-semibold text-white cursor-pointer transition-colors"
+                className="h-9 px-4 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] text-xs font-semibold text-white cursor-pointer df-cta transition-all"
               >
                 Turn on
               </button>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, EyeOff, Film, ImagePlus, Trash2, Type, Upload } from "lucide-react";
+import { Eye, EyeOff, Film, ImagePlus, Search, Trash2, Type, Upload, X } from "lucide-react";
 import type { KeyConfig, MediaPreview, ScreenMediaConfig } from "../types/deckforge";
 import { AVAILABLE_ICON_NAMES, DeckIcon } from "./DeckIcon";
 import { ScreenFace } from "./ScreenFace";
@@ -125,6 +125,11 @@ export const IconStudio: React.FC<{
 }) => {
   const [layer, setLayer] = useState<LayerId>("icon");
   const [canvasDrop, setCanvasDrop] = useState(false);
+  const [iconQuery, setIconQuery] = useState("");
+  const filteredIcons = React.useMemo(() => {
+    const q = iconQuery.trim().toLowerCase();
+    return q ? AVAILABLE_ICON_NAMES.filter((name) => name.toLowerCase().includes(q)) : AVAILABLE_ICON_NAMES;
+  }, [iconQuery]);
   const speedId = React.useId();
   const accentColorId = React.useId();
   const surfaceColorId = React.useId();
@@ -257,15 +262,16 @@ export const IconStudio: React.FC<{
         </div>
       </main>
 
-      <aside className="min-h-0 bg-[var(--bg-sidebar)] border-l border-[var(--border-subtle)] p-4 flex flex-col gap-3 overflow-y-auto">
-        <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-subtle)]">
+      <aside className="min-h-0 bg-[var(--bg-sidebar)] border-l border-[var(--border-subtle)] flex flex-col overflow-hidden">
+        <div className="shrink-0 px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
           <div className="text-sm font-bold text-[var(--text-primary)]">
             {layer === "picture" ? "Picture" : layer === "title" ? "Title" : layer === "icon" ? "Icon" : "Background"}
           </div>
-          <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+          <span className="text-[11px] font-mono tabular-nums px-2 py-0.5 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
             Key #{face.index + 1}
           </span>
         </div>
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-3">
 
         {layer === "picture" && (
           <div key="picture" className="flex flex-col gap-3 animate-fade-in">
@@ -384,8 +390,34 @@ export const IconStudio: React.FC<{
 
         {layer === "icon" && (
           <div key="icon" className="flex flex-col gap-3 animate-fade-in">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs text-[var(--text-secondary)]">Vector Icons</span>
+            <span className="text-[10px] font-mono tabular-nums text-[var(--text-muted)]">{filteredIcons.length}</span>
+          </div>
+          <div className="flex items-center gap-2 h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus-within:border-[var(--accent-primary)] focus-within:ring-2 focus-within:ring-[var(--accent-primary)]/20 transition-all">
+            <Search size={13} className="text-[var(--text-muted)] shrink-0" />
+            <input
+              aria-label="Search vector icons"
+              value={iconQuery}
+              onChange={(e) => setIconQuery(e.target.value)}
+              placeholder="Filter icons (Mic, Play, Cpu…)"
+              className="flex-1 min-w-0 bg-transparent outline-none focus-ring-none text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+            />
+            {iconQuery && (
+              <button
+                type="button"
+                aria-label="Clear vector icon search"
+                onClick={() => setIconQuery("")}
+                className="p-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] cursor-pointer transition-colors"
+              >
+                <X size={12} />
+              </button>
+            )}
+          </div>
           <div className="grid grid-cols-5 gap-1.5 max-h-48 overflow-y-auto p-2 bg-[var(--bg-input)] border border-[var(--border-subtle)] rounded-md">
-            {AVAILABLE_ICON_NAMES.map((name) => (
+            {filteredIcons.length === 0 ? (
+              <span className="col-span-5 text-[11px] text-[var(--text-muted)] p-2 text-center">No icons match “{iconQuery.trim()}”.</span>
+            ) : filteredIcons.map((name) => (
               <button
                 key={name}
                 type="button"
@@ -485,7 +517,8 @@ export const IconStudio: React.FC<{
           </div>
         )}
 
-        <div className="mt-auto pt-3 border-t border-[var(--border-subtle)] flex flex-col gap-2">
+        </div>
+        <div className="shrink-0 px-4 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)] flex flex-col gap-2">
           <button
             type="button"
             onClick={onPaintPage}
@@ -496,7 +529,7 @@ export const IconStudio: React.FC<{
           <button
             type="button"
             onClick={onApply}
-            className="h-10 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer df-cta transition-all"
+            className="h-9 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] text-xs font-semibold text-white flex items-center justify-center gap-1.5 cursor-pointer df-cta transition-all"
           >
             <ImagePlus size={14} />
             Send this page to the deck

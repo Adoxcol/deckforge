@@ -148,32 +148,35 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
   const reactiveLedId = React.useId();
   const stayLitId = React.useId();
   const showTitleId = React.useId();
+  const titleSizeId = React.useId();
+  const bgStyleId = React.useId();
+  const cornerRadiusId = React.useId();
   const catalog = useCatalog();
   const browseActions = () => catalog?.show();
   return (
-    <aside className="min-h-0 bg-[var(--bg-sidebar)] border-l border-[var(--border-subtle)] p-4 flex flex-col justify-between gap-4 overflow-y-auto">
+    <aside className="min-h-0 bg-[var(--bg-sidebar)] border-l border-[var(--border-subtle)] flex flex-col overflow-hidden">
       {library && <MediaLibrary clips={mediaLibrary} onStored={onMediaStored} onUse={library.use} onClose={() => setLibrary(null)} />}
-      <div className="flex flex-col gap-3.5">
-        <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-subtle)]">
-          <h2 className="text-[13.5px] font-bold text-[var(--text-primary)] tracking-tight">
-            {surface === "zone"
-              ? "Touch Zone"
-              : surface === "strip"
-              ? "Touch Strip"
-              : surface === "encoder"
-              ? "Rotary Encoder"
-              : "Button Properties"}
-          </h2>
-          <span className="text-[11px] font-mono px-2 py-0.5 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
-            {surface === "zone"
-              ? `Zone #${(activeZone?.index ?? 0) + 1}`
-              : surface === "strip"
-              ? `${activeDevice.touchStrip?.pixelWidth ?? 0}×${activeDevice.touchStrip?.pixelHeight ?? 0}`
-              : surface === "encoder"
-              ? `Knob #${(activeEncoder?.index ?? 0) + 1}`
-              : `Key #${activeKey.index + 1}`}
-          </span>
-        </div>
+      <div className="shrink-0 px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+        <h2 className="text-[13.5px] font-bold text-[var(--text-primary)] tracking-tight">
+          {surface === "zone"
+            ? "Touch Zone"
+            : surface === "strip"
+            ? "Touch Strip"
+            : surface === "encoder"
+            ? "Rotary Encoder"
+            : "Button Properties"}
+        </h2>
+        <span className="text-[11px] font-mono tabular-nums px-2 py-0.5 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+          {surface === "zone"
+            ? `Zone #${(activeZone?.index ?? 0) + 1}`
+            : surface === "strip"
+            ? `${activeDevice.touchStrip?.pixelWidth ?? 0}×${activeDevice.touchStrip?.pixelHeight ?? 0}`
+            : surface === "encoder"
+            ? `Knob #${(activeEncoder?.index ?? 0) + 1}`
+            : `Key #${activeKey.index + 1}`}
+        </span>
+      </div>
+      <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-3.5">
 
         {surface === "key" && (
         <div className="flex items-center gap-3">
@@ -426,14 +429,14 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                   onClick={() => onKnobLedChange("all", ledColor)}
                   title="Apply this color to all four knob LEDs"
                   aria-label="Apply this color to all four knob LEDs"
-                  className="min-w-0 min-h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-all"
+                  className="min-w-0 min-h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer transition-all"
                 >
                   Apply to all
                 </button>
                 <button
                   type="button"
                   onClick={onResetKnobLeds}
-                  className="min-w-0 min-h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--status-warning)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-all"
+                  className="min-w-0 min-h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--status-warning)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer transition-all"
                 >
                   Reset LEDs
                 </button>
@@ -452,7 +455,7 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                   type="button"
                   onClick={onApplyKnobLedsToAllPages}
                   title="Copy this page's 4 knob LED colors to every page in this profile"
-                  className="min-w-0 min-h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer transition-all"
+                  className="min-w-0 min-h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] text-[11px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center cursor-pointer transition-all"
                 >
                   All pages
                 </button>
@@ -707,8 +710,9 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
 
               {/* Title Size */}
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs text-[var(--text-secondary)]">Title Size</span>
+                <label htmlFor={titleSizeId} className="text-xs text-[var(--text-secondary)]">Title Size</label>
                 <select
+                  id={titleSizeId}
                   aria-label="Title Size"
                   value={activeKey.titleSize}
                   onChange={(e) =>
@@ -726,8 +730,9 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
 
               {/* Background */}
               <div className="flex items-center justify-between gap-3">
-                <span className="text-xs text-[var(--text-secondary)]">Background</span>
+                <label htmlFor={bgStyleId} className="text-xs text-[var(--text-secondary)]">Background</label>
                 <select
+                  id={bgStyleId}
                   aria-label="Background style"
                   value={activeKey.backgroundStyle}
                   onChange={(e) =>
@@ -775,10 +780,11 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
               {/* Rounded Corners Slider */}
               <div className="pt-0.5">
                 <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] mb-1.5">
-                  <span>Rounded Corners</span>
+                  <label htmlFor={cornerRadiusId}>Rounded Corners</label>
                   <span className="font-mono tabular-nums text-[var(--text-primary)]">{activeKey.cornerRadius} px</span>
                 </div>
                 <input
+                  id={cornerRadiusId}
                   aria-label="Rounded Corners"
                   type="range"
                   min={2}
@@ -925,11 +931,11 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
       </div>
 
       {surface === "key" && (
-      <div className="flex flex-col gap-2 pt-3 border-t border-[var(--border-subtle)]">
+      <div className="shrink-0 flex items-center gap-2 px-4 py-3 border-t border-[var(--border-subtle)] bg-[var(--bg-sidebar)]">
         <button
           type="button"
           onClick={handleTestSelectedAction}
-          className="w-full h-9 rounded-md bg-[var(--bg-panel)] border border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:border-[var(--accent-primary)] active:scale-[0.98] text-xs font-semibold text-[var(--text-primary)] flex items-center justify-center gap-2 cursor-pointer transition-all"
+          className="flex-1 h-9 rounded-md bg-[var(--bg-panel)] border border-[var(--border-strong)] hover:bg-[var(--bg-elevated)] hover:border-[var(--accent-primary)] active:scale-[0.98] text-xs font-semibold text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
         >
           <Play size={13} />
           <span>Test Action</span>
@@ -938,10 +944,11 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
           type="button"
           onClick={handleClearSelectedKey}
           title="Clear this key in the editor. Apply to Device to update the physical key."
-          className="w-full h-8 rounded-md bg-transparent border border-[var(--border-subtle)] hover:border-[var(--status-error)]/60 hover:bg-[var(--status-error)]/10 active:scale-[0.98] text-xs text-[var(--text-secondary)] hover:text-[var(--status-error)] flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+          aria-label="Clear Key in Editor"
+          className="h-9 px-3 rounded-md bg-transparent border border-[var(--border-subtle)] hover:border-[var(--status-error)]/60 hover:bg-[var(--status-error)]/10 active:scale-[0.98] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--status-error)] flex items-center justify-center gap-1.5 cursor-pointer transition-all shrink-0"
         >
           <Trash2 size={12} />
-          <span>Clear Key in Editor</span>
+          <span>Clear</span>
         </button>
       </div>
       )}

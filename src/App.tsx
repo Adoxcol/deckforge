@@ -328,7 +328,7 @@ export const App: React.FC = () => {
                 toastMessage.action?.run();
                 setToastMessage(null);
               }}
-              className="ml-1 px-2.5 h-6 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent-primary)] hover:text-white font-semibold cursor-pointer shrink-0 transition-colors"
+              className="ml-1 px-2.5 h-6 rounded-[var(--radius-sm)] bg-[var(--accent-soft)] text-[var(--accent-text)] hover:bg-[var(--accent-primary)] hover:text-white active:scale-[0.96] text-[11.5px] font-semibold cursor-pointer shrink-0 transition-all"
             >
               {toastMessage.action.label}
             </button>

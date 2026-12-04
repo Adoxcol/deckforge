@@ -25,7 +25,7 @@ export const ActionPicker: React.FC<{
   const [open, setOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
   const [cursor, setCursor] = React.useState(0);
-  const [rect, setRect] = React.useState<{ left: number; top: number; width: number } | null>(null);
+  const [rect, setRect] = React.useState<{ left: number; top: number; width: number; maxHeight: number } | null>(null);
   const buttonRef = React.useRef<HTMLButtonElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
   const pickerId = React.useId();
@@ -45,9 +45,12 @@ export const ActionPicker: React.FC<{
   const place = () => {
     const box = buttonRef.current?.getBoundingClientRect();
     if (!box) return;
-    const below = window.innerHeight - box.bottom;
-    const top = below >= PANEL_HEIGHT + 8 ? box.bottom + 4 : Math.max(8, box.top - PANEL_HEIGHT - 4);
-    setRect({ left: box.left, top, width: Math.max(box.width, 280) });
+    const below = window.innerHeight - box.bottom - 12;
+    const above = box.top - 12;
+    const openBelow = below >= PANEL_HEIGHT || below >= above;
+    const maxHeight = Math.max(160, Math.min(PANEL_HEIGHT, openBelow ? below : above));
+    const top = openBelow ? box.bottom + 4 : Math.max(8, box.top - maxHeight - 4);
+    setRect({ left: box.left, top, width: Math.max(box.width, 280), maxHeight });
   };
 
   const openPicker = () => {
@@ -131,8 +134,8 @@ export const ActionPicker: React.FC<{
           <>
             <div className="fixed inset-0 z-[90]" onMouseDown={() => setOpen(false)} />
             <div
-              className="fixed z-[91] flex flex-col rounded-xl border border-[var(--border-strong)] bg-[var(--bg-panel)]/95 backdrop-blur-md shadow-2xl overflow-hidden animate-pop-in"
-              style={{ left: Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8)), top: rect.top, width: rect.width, maxHeight: PANEL_HEIGHT }}
+              className="fixed z-[91] flex flex-col rounded-xl border border-[var(--border-strong)] bg-[var(--bg-panel)]/95 backdrop-blur-md ring-1 ring-white/[0.06] shadow-2xl overflow-hidden animate-pop-in"
+              style={{ left: Math.max(8, Math.min(rect.left, window.innerWidth - rect.width - 8)), top: rect.top, width: rect.width, maxHeight: rect.maxHeight }}
               onKeyDown={onKey}
             >
               <div className="flex items-center gap-2 px-2.5 h-9 border-b border-[var(--border-subtle)] bg-[var(--bg-sidebar)]/50">
@@ -158,13 +161,13 @@ export const ActionPicker: React.FC<{
                 )}
                 <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-muted)] tabular-nums">{flat.length}</span>
               </div>
-              <div id={`${pickerId}-listbox`} ref={listRef} className="overflow-y-auto py-1" role="listbox">
+              <div id={`${pickerId}-listbox`} ref={listRef} className="flex-1 min-h-0 overflow-y-auto py-1" role="listbox">
                 {flat.length === 0 && (
                   <div className="px-3 py-6 text-center text-xs text-[var(--text-secondary)]">No action matches “{query}”.</div>
                 )}
                 {groups.map(([group, items]) => (
                   <div key={group}>
-                    <div className="sticky top-0 z-10 px-3 pt-2 pb-1 bg-[var(--bg-panel)]/95 backdrop-blur-xs text-[10.5px] font-semibold text-[var(--text-muted)]">{group}</div>
+                    <div className="sticky top-0 z-10 px-3 pt-2 pb-1 bg-[var(--bg-panel)] border-b border-[var(--border-subtle)]/40 mb-0.5 text-[10.5px] font-semibold text-[var(--text-muted)]">{group}</div>
                     {items.map((choice) => {
                       index += 1;
                       const i = index;
