@@ -242,9 +242,9 @@ export const App: React.FC = () => {
           )}
           <span className="truncate">{draftStatus.error ? `Recovery copy could not update: ${draftStatus.error}. Retry recovery or save your profiles.` : draftStatus.pending ? "Updating recovery copy…" : "Recovery copy saved · Profile edits are still unsaved"}</span>
           {draftStatus.error ? (
-            <button type="button" className="ml-auto shrink-0 px-2.5 py-0.5 rounded-md border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 text-[var(--status-warning)] hover:bg-[var(--status-warning)]/20 hover:text-[var(--text-primary)] cursor-pointer font-medium transition-colors" onClick={draftWriter.retry}>Retry recovery copy</button>
+            <button type="button" className="ml-auto shrink-0 h-6 px-2.5 rounded-md border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 text-[var(--status-warning)] hover:bg-[var(--status-warning)]/20 hover:text-[var(--text-primary)] inline-flex items-center cursor-pointer font-medium transition-colors" onClick={draftWriter.retry}>Retry recovery copy</button>
           ) : (
-            <button type="button" className="ml-auto shrink-0 px-2.5 py-0.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] cursor-pointer font-medium transition-colors" onClick={() => void handleSaveLocally()}>Save now</button>
+            <button type="button" className="ml-auto shrink-0 h-6 px-2.5 rounded-md border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] inline-flex items-center cursor-pointer font-medium transition-colors" onClick={() => void handleSaveLocally()}>Save now</button>
           )}
         </div>
       )}
@@ -268,7 +268,7 @@ export const App: React.FC = () => {
               <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-current animate-pulse" />
             )}
             <span className="truncate">{status.error ? `${name} not saved: ${status.error}. Your edits remain in this session.` : `Saving ${name.toLowerCase()}…`}</span>
-            {status.error && <button type="button" className="ml-auto shrink-0 px-2.5 py-0.5 rounded-md border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 text-[var(--status-warning)] hover:bg-[var(--status-warning)]/20 hover:text-white font-semibold cursor-pointer transition-colors" onClick={queue.retry}>Retry save</button>}
+            {status.error && <button type="button" className="ml-auto shrink-0 h-6 px-2.5 rounded-md border border-[var(--status-warning)]/40 bg-[var(--status-warning)]/10 text-[var(--status-warning)] hover:bg-[var(--status-warning)]/20 hover:text-white inline-flex items-center font-semibold cursor-pointer transition-colors" onClick={queue.retry}>Retry save</button>}
           </div>
         );
       })}

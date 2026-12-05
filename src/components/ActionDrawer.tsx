@@ -143,7 +143,7 @@ export const ActionDrawer = React.memo(function ActionDrawer({
       ? `Knob #${activeEncoder.index + 1}`
       : `Key #${activeKey.index + 1}`;
   return (
-    <div className={`bg-[var(--bg-sidebar)] border-t border-[var(--border-subtle)] shrink-0 flex flex-col overflow-hidden transition-[height,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "h-[256px] shadow-[0_-8px_24px_rgba(0,0,0,0.28)]" : "h-[52px]"}`}>
+    <div className={`bg-[var(--bg-sidebar)] border-t border-[var(--border-subtle)] shrink-0 flex flex-col overflow-hidden transition-[height,box-shadow] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${open ? "h-[268px] shadow-[0_-8px_24px_rgba(0,0,0,0.28)]" : "h-[52px]"}`}>
       <div className="flex items-center gap-2 px-3 h-[51px] shrink-0 min-w-0">
         <div className="relative w-48 sm:w-56 shrink-0">
           <Search
@@ -218,8 +218,8 @@ export const ActionDrawer = React.memo(function ActionDrawer({
       </div>
 
       {open && (
-      <div className="min-h-0 flex-1 px-3 pb-3 overflow-hidden animate-fade-in">
-        <div className="h-full grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5 overflow-y-auto pr-1 content-start">
+      <div className="min-h-0 flex-1 px-3 pt-0.5 pb-3 overflow-hidden animate-fade-in">
+        <div className="h-full grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2.5 overflow-y-auto pt-0.5 pr-1 content-start">
           {filteredActions.length === 0 ? (
             <div className="col-span-full py-6 flex flex-col items-center justify-center gap-2 text-center text-xs text-[var(--text-muted)]">
               <span>No actions match “{actionSearch.trim()}”{actionCategoryFilter !== "All" ? ` in ${actionCategoryFilter}` : ""}.</span>

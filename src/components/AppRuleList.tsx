@@ -585,7 +585,7 @@ export const PageApps: React.FC<{
               <button
                 type="button"
                 onClick={() => add()}
-                className="h-7 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-[12px] font-semibold cursor-pointer transition-colors"
+                className="h-7 rounded-[var(--radius-sm)] bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] text-white text-[12px] font-semibold cursor-pointer df-cta transition-all"
               >
                 Add app
               </button>

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, EyeOff, Film, ImagePlus, Search, Trash2, Type, Upload, X } from "lucide-react";
+import { Film, ImagePlus, Search, Trash2, Type, Upload, X } from "lucide-react";
 import type { KeyConfig, MediaPreview, ScreenMediaConfig } from "../types/deckforge";
 import { AVAILABLE_ICON_NAMES, DeckIcon } from "./DeckIcon";
 import { ScreenFace } from "./ScreenFace";
@@ -130,6 +130,8 @@ export const IconStudio: React.FC<{
     const q = iconQuery.trim().toLowerCase();
     return q ? AVAILABLE_ICON_NAMES.filter((name) => name.toLowerCase().includes(q)) : AVAILABLE_ICON_NAMES;
   }, [iconQuery]);
+  const titleInputId = React.useId();
+  const showTitleId = React.useId();
   const speedId = React.useId();
   const accentColorId = React.useId();
   const surfaceColorId = React.useId();
@@ -247,7 +249,7 @@ export const IconStudio: React.FC<{
                 layer === item.id ? "border-[var(--accent-primary)] bg-[var(--bg-elevated)] shadow-md" : "border-[var(--border-subtle)] bg-[var(--bg-panel)] hover:border-[var(--border-strong)] hover:-translate-y-[0.5px]"
               }`}
             >
-              <span className={`absolute -left-8 top-4 h-4 w-4 rounded-full border-2 border-[var(--bg-app)] ring-1 ring-white/25 transition-transform ${layer === item.id ? "scale-110 ring-2 ring-[var(--accent-primary)]/60" : ""}`} style={{ background: item.color }} />
+              <span className={`absolute -left-6 top-4 h-4 w-4 rounded-full border-2 border-[var(--bg-app)] ring-1 ring-white/25 transition-transform ${layer === item.id ? "scale-110 ring-2 ring-[var(--accent-primary)]/60" : ""}`} style={{ background: item.color }} />
               <div className="flex items-center justify-between gap-2">
                 <div className="text-sm font-semibold text-[var(--text-primary)]">{item.title}</div>
                 {layer === item.id && (
@@ -302,7 +304,7 @@ export const IconStudio: React.FC<{
                       onClick={() => onMediaPatch({ fit })}
                       className={`h-7 rounded text-[11px] capitalize cursor-pointer transition-all border ${
                         face.media?.fit === fit
-                          ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/40 text-white font-semibold shadow-xs"
+                          ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/40 text-[var(--text-primary)] font-semibold shadow-xs"
                           : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel)]"
                       }`}
                     >
@@ -351,20 +353,25 @@ export const IconStudio: React.FC<{
 
         {layer === "title" && (
           <div key="title" className="flex flex-col gap-3 animate-fade-in">
-            <input
-              aria-label="Key title"
-              value={face.title}
-              onChange={(event) => onChange({ title: event.target.value })}
-              className="h-9 px-2.5 rounded-lg bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-sm text-[var(--text-primary)] outline-none transition-colors"
-            />
-            <button
-              type="button"
-              onClick={() => onChange({ showTitle: !face.showTitle })}
-              className="h-8 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] text-xs text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
-            >
-              {face.showTitle ? <Eye size={13} /> : <EyeOff size={13} />}
-              {face.showTitle ? "Title is on the key" : "Title is hidden"}
-            </button>
+            <div className="flex flex-col gap-1">
+              <label htmlFor={titleInputId} className="text-[11px] text-[var(--text-secondary)]">Title text</label>
+              <input
+                id={titleInputId}
+                aria-label="Key title"
+                value={face.title}
+                onChange={(event) => onChange({ title: event.target.value })}
+                className="h-9 px-2.5 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-sm text-[var(--text-primary)] outline-none transition-colors"
+              />
+            </div>
+            <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-2">
+              <label htmlFor={showTitleId} className="text-xs text-[var(--text-secondary)] cursor-pointer select-none">Show title on key</label>
+              <ToggleSwitch
+                id={showTitleId}
+                checked={face.showTitle}
+                ariaLabel="Show title on key"
+                onChange={() => onChange({ showTitle: !face.showTitle })}
+              />
+            </div>
             <div role="group" aria-label="Title size" className="grid grid-cols-3 gap-0.5 bg-[var(--bg-input)] border border-[var(--border-subtle)] p-0.5 rounded-md">
               {(["Small", "Medium", "Large"] as const).map((size) => (
                 <button
@@ -374,7 +381,7 @@ export const IconStudio: React.FC<{
                   onClick={() => onChange({ titleSize: size })}
                   className={`h-7 rounded text-[11px] cursor-pointer transition-all border ${
                     face.titleSize === size
-                      ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/40 text-white font-semibold shadow-xs"
+                      ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/40 text-[var(--text-primary)] font-semibold shadow-xs"
                       : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-panel)]"
                   }`}
                 >

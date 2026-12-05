@@ -190,7 +190,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
     <div className="p-6 max-w-6xl mx-auto w-full flex flex-col gap-5">
       <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-[var(--border-subtle)]">
         <div>
-          <h1 className="text-xl font-bold">Plugins</h1>
+          <h1 className="text-xl font-bold tracking-tight">Plugins</h1>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             DeckForge runs Stream Dock and Stream Deck plugins. Turn one on, then pick its actions for a key.
           </p>
@@ -389,7 +389,7 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
                 </button>
               )}
             </div>
-            <button type="submit" disabled={searching} className="h-9 px-4 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] text-xs font-semibold text-white cursor-pointer disabled:opacity-50 shadow-xs transition-all">
+            <button type="submit" disabled={searching} className="h-9 px-4 rounded-md bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] text-xs font-semibold text-white cursor-pointer disabled:opacity-50 df-cta transition-all">
               {searching ? "Searching…" : "Search"}
             </button>
           </form>
@@ -455,10 +455,24 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
           {builtIns.map((plug) => (
             <div key={plug.id} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-md df-card-surface flex flex-col justify-between gap-3 transition-all">
               <div>
-                <span className="font-bold text-sm">{plug.name}</span>
-                <p className="text-xs text-[var(--text-secondary)] mt-2 leading-relaxed">{plug.description}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="w-8 h-8 rounded-md shrink-0 grid place-items-center bg-[var(--accent-soft)] border border-[var(--accent-primary)]/30 text-[var(--accent-text)]">
+                      <Puzzle size={15} />
+                    </span>
+                    <span className="font-bold text-sm truncate">{plug.name}</span>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-[var(--status-success)]/15 text-[var(--status-success)] shrink-0">Built-in</span>
+                </div>
+                <p className="text-xs text-[var(--text-secondary)] mt-2.5 leading-relaxed">{plug.description}</p>
               </div>
-              <div className="pt-2 border-t border-[var(--border-subtle)] text-[10.5px] text-[var(--text-muted)] truncate">Uses: {plug.permissions.join(", ")}</div>
+              <div className="pt-2.5 border-t border-[var(--border-subtle)] flex items-center flex-wrap gap-1.5">
+                {plug.permissions.map((perm) => (
+                  <span key={perm} className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+                    {perm}
+                  </span>
+                ))}
+              </div>
             </div>
           ))}
         </div>

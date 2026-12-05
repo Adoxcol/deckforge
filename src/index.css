@@ -95,6 +95,11 @@
     outline-offset: 2px;
   }
 
+  .df-focus-ring-inset:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: -2px;
+  }
+
   input[type="color"]:focus-visible {
     outline: 2px solid var(--accent-primary);
     outline-offset: 2px;

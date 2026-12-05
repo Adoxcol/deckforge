@@ -85,7 +85,7 @@ export const DeckStage = React.memo(function DeckStage({
   const catalog = useCatalog();
   return (
     <div
-      className="min-h-0 flex-1 flex flex-col items-center px-8 py-4 overflow-auto df-dot-grid"
+      className="min-h-0 flex-1 flex flex-col items-center px-5 lg:px-8 py-4 overflow-auto df-dot-grid"
       onClick={(event) => {
         const target = event.target as HTMLElement;
         if (target.closest("button, a, input, select, textarea, [role=button]")) return;
@@ -168,16 +168,16 @@ export const DeckStage = React.memo(function DeckStage({
                       ? `radial-gradient(circle at 50% 28%, ${k.accentColor}44, ${k.bgColor})`
                       : k.bgColor,
                 }}
-                className={`aspect-[1/0.9] border border-[var(--border-subtle)] p-2 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden cursor-pointer active:cursor-grabbing active:scale-[0.97] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_6px_rgba(0,0,0,0.35)] transition-[box-shadow,border-color,filter,transform] duration-150 group ${
+                className={`aspect-[1/0.9] border p-2 flex flex-col items-center justify-center gap-1.5 relative overflow-hidden cursor-pointer active:cursor-grabbing active:scale-[0.97] shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_2px_6px_rgba(0,0,0,0.35)] transition-[box-shadow,border-color,filter,transform] duration-150 group ${
                   dropTarget === k.index
-                    ? "ring-2 ring-[var(--accent-hover)] ring-offset-2 ring-offset-[#101218] scale-[1.03]"
+                    ? "border-[var(--accent-hover)] ring-2 ring-[var(--accent-hover)] ring-offset-2 ring-offset-[#101218] scale-[1.03]"
                     : isLivePressed
-                    ? "ring-2 ring-[var(--status-success)] ring-offset-2 ring-offset-[#101218] scale-95"
+                    ? "border-[var(--status-success)] ring-2 ring-[var(--status-success)] ring-offset-2 ring-offset-[#101218] scale-95"
                     : isSelected
-                    ? "ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[#101218] shadow-[0_0_18px_rgba(124,131,247,0.24)]"
+                    ? "border-[var(--accent-primary)]/75 ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[#101218] shadow-[0_0_18px_rgba(124,131,247,0.24)]"
                     : lit
-                    ? "ring-2 ring-[var(--status-success)]/85 ring-offset-2 ring-offset-[#101218]"
-                    : "hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_14px_rgba(0,0,0,0.45)]"
+                    ? "border-[var(--status-success)]/70 ring-2 ring-[var(--status-success)]/85 ring-offset-2 ring-offset-[#101218]"
+                    : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_6px_14px_rgba(0,0,0,0.45)]"
                 }`}
               >
                 {(k.doublePress || k.hold) && (
@@ -342,11 +342,23 @@ export const DeckStage = React.memo(function DeckStage({
                     ) : (
                       <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
                         <div className="min-w-0">
-                          <div className="text-[10.5px] font-semibold text-[var(--text-secondary)] truncate">
-                            {tz.label}
+                          <div className="flex items-center gap-1.5">
+                            <span
+                              aria-hidden
+                              className={`text-[9px] font-mono tabular-nums px-1 py-px rounded leading-none shrink-0 transition-opacity ${
+                                zoneSelected
+                                  ? "bg-[var(--accent-primary)] text-white opacity-95"
+                                  : "bg-black/40 text-[var(--text-muted)] opacity-0 group-hover:opacity-90 group-focus-visible:opacity-90"
+                              }`}
+                            >
+                              Z{tz.index + 1}
+                            </span>
+                            <div className="text-[10.5px] font-semibold text-[var(--text-secondary)] truncate">
+                              {tz.label}
+                            </div>
                           </div>
                           <div
-                            className="text-[11px] font-mono font-semibold truncate"
+                            className="text-[11px] font-mono font-semibold truncate mt-0.5"
                             style={{ color: tz.accentColor }}
                           >
                             {zoneValue}

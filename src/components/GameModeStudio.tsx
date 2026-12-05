@@ -161,8 +161,8 @@ const PickRow: React.FC<{ on: boolean; title: string; sub: string; label: string
     onClick={onClick}
     aria-pressed={on}
     aria-label={label}
-    className={`text-left flex items-center gap-2.5 px-2.5 py-1.5 rounded-md border cursor-pointer transition-colors ${
-      on ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/45" : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+    className={`text-left flex items-center gap-2.5 px-2.5 py-1.5 rounded-md border cursor-pointer active:scale-[0.99] transition-all ${
+      on ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/45" : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-panel)]/70"
     }`}
   >
     <Checkbox checked={on} />
@@ -623,7 +623,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
-              className="h-8 w-48 px-2.5 rounded-md bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[13px] font-medium text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)] transition-colors"
+              className="h-8 w-48 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[13px] font-medium text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)] transition-colors"
             />
             <button
               type="button"
@@ -695,14 +695,14 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
                   {tabPicked[t.id] > 0 && <span className="text-[var(--accent-text)]">{tabPicked[t.id]} picked</span>}
                 </button>
               ))}
-              <div className="relative ml-auto">
+              <div className="relative ml-auto w-full sm:w-48">
                 <Search size={12} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] pointer-events-none" />
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                   placeholder="Search"
                   aria-label="Search what is running"
-                  className="h-7 w-48 pl-7 pr-6 rounded-md bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)] transition-colors"
+                  className="h-7 w-full pl-7 pr-6 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] text-[12px] text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)] transition-colors"
                 />
                 {query && (
                   <button

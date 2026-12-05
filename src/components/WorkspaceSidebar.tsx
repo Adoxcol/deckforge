@@ -1,7 +1,7 @@
 import React from "react";
 import { createPortal } from "react-dom";
 import { deckforgeApi } from "../bridge/tauriBridge";
-import { AppWindow, ChevronRight, Download, Plus, RefreshCw, Search, Upload, X } from "lucide-react";
+import { AppWindow, ChevronRight, Download, Plus, RefreshCw, Search, Upload, Usb, X } from "lucide-react";
 import { DeckIcon } from "./DeckIcon";
 import { AppRuleList } from "./AppRuleList";
 import { STARTER_PROFILES, type StarterProfile } from "../data/starterProfiles";
@@ -158,8 +158,11 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
 
         <div className="flex flex-col gap-1.5">
           {connectedDevices.length === 0 ? (
-            <div className="px-2.5 py-3 rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--bg-panel)]/40 text-[11px] leading-relaxed text-[var(--text-muted)]">
-              No device connected. Plug in a deck, then rescan.
+            <div className="px-3 py-3 rounded-lg border border-dashed border-[var(--border-subtle)] bg-[var(--bg-panel)]/40 flex items-center gap-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+              <span className="w-7 h-7 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] flex items-center justify-center shrink-0 text-[var(--text-muted)]">
+                <Usb size={13} />
+              </span>
+              <span>No device connected. Plug in a deck, then rescan.</span>
             </div>
           ) : (
             connectedDevices.map((dev) => (
@@ -314,13 +317,14 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
           )}
         </div>
         {bindingQuery.trim() && (
-          <div id={bindingListboxId} role="listbox" aria-label="Binding results" className="mb-2.5 p-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] shadow-lg flex max-h-48 flex-col gap-0.5 overflow-y-auto animate-pop-in">
+          <div id={bindingListboxId} role="listbox" aria-label="Binding results" className="mb-2.5 p-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] ring-1 ring-white/[0.05] shadow-xl flex max-h-52 flex-col gap-0.5 overflow-y-auto animate-pop-in">
             {bindingHits.length === 0 ? (
-              <p className="px-2.5 py-2.5 text-center text-[11px] text-[var(--text-muted)]">No bindings match “{bindingQuery.trim()}”.</p>
+              <p className="px-2.5 py-3 text-center text-[11px] text-[var(--text-muted)]">No bindings match “{bindingQuery.trim()}”.</p>
             ) : (
               <>
-                <div className="px-2 py-1 text-[10px] font-medium text-[var(--text-muted)] tabular-nums border-b border-[var(--border-subtle)]/60 mb-0.5">
-                  {bindingHits.length} {bindingHits.length === 1 ? "match" : "matches"}
+                <div className="px-2 py-1 flex items-center justify-between gap-2 text-[10px] font-medium text-[var(--text-muted)] tabular-nums border-b border-[var(--border-subtle)]/60 mb-0.5">
+                  <span>{bindingHits.length} {bindingHits.length === 1 ? "match" : "matches"}</span>
+                  <span>↵ open · Esc clear</span>
                 </div>
                 {bindingHits.map((hit, idx) => {
                   const isHighlighted = idx === bindingCursor;

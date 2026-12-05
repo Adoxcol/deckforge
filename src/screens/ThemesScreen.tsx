@@ -177,7 +177,7 @@ export const ThemesScreen: React.FC<{
     <div className="flex-1 min-h-0 overflow-y-auto animate-screen-in">
     <div className="p-6 max-w-6xl mx-auto w-full flex flex-col gap-6">
       <div className="pb-4 border-b border-[var(--border-subtle)]">
-        <h1 className="text-xl font-bold flex items-center gap-2"><Sparkles size={18} className="text-[var(--accent-text)]" /> Themes</h1>
+        <h1 className="text-xl font-bold tracking-tight flex items-center gap-2"><Sparkles size={18} className="text-[var(--accent-text)]" /> Themes</h1>
         <p className="text-xs text-[var(--text-secondary)] mt-1">
           Animated looks for the current page. Each key keeps its own icon on top. Press Apply to Device afterwards to see them on the deck.
         </p>
@@ -235,7 +235,7 @@ export const ThemesScreen: React.FC<{
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void applyTheme(theme.id, true)}
-                className="h-8 px-3 rounded-md border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] active:scale-[0.98] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:active:scale-100 transition-all"
+                className="h-8 px-3 rounded-md border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] active:scale-[0.98] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:active:scale-100 transition-all"
               >
                 {busy === `${theme.id}:true` && <RefreshCw size={12} className="animate-spin" />}
                 {busy === `${theme.id}:true` ? "Drawing…" : `Key ${selectedIndex + 1} only`}

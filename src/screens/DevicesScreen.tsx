@@ -1,6 +1,6 @@
 import { PerformancePanel } from "../components/PerformancePanel";
 import React, { useState } from "react";
-import { ArrowRight, RefreshCw, RotateCcw } from "lucide-react";
+import { Activity, ArrowRight, RefreshCw, RotateCcw, ShieldCheck, Sun } from "lucide-react";
 import {
   DEFAULT_KNOB_LED_COLORS,
   type DeviceDescriptor,
@@ -138,7 +138,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
         <>
         <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div>
-            <h1 className="text-xl font-bold">{activeDevice.modelName}</h1>
+            <h1 className="text-xl font-bold tracking-tight">{activeDevice.modelName}</h1>
             <p className="text-xs text-[var(--text-secondary)] font-mono mt-0.5">
               Driver: {activeDevice.driverName} • Serial: {activeDevice.serialNumber} • FW:{" "}
               {activeDevice.firmwareVersion}
@@ -227,7 +227,10 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
         {deviceDetailTab === "Overview" && (
           <div key="Overview" id="device-panel-Overview" role="tabpanel" aria-labelledby="device-tab-Overview" className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-in">
             <div className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] df-card-surface transition-colors">
-              <div className="text-[12px] text-[var(--text-secondary)]">Driver</div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] text-[var(--text-secondary)]">Driver</span>
+                <ShieldCheck size={14} className={activeDevice.verifiedDriver ? "text-[var(--status-success)]" : "text-[var(--text-muted)]"} />
+              </div>
               <div className={`text-[15px] font-semibold mt-1 ${activeDevice.verifiedDriver ? "text-[var(--status-success)]" : "text-[var(--text-primary)]"}`}>
                 {activeDevice.verifiedDriver ? "Tested with this deck" : "Preview only"}
               </div>
@@ -238,7 +241,10 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
               </p>
             </div>
             <div className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] df-card-surface transition-colors">
-              <div className="text-[12px] text-[var(--text-secondary)]">Screen updates</div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] text-[var(--text-secondary)]">Screen updates</span>
+                <Activity size={14} className="text-[var(--accent-text)]" />
+              </div>
               <div className="text-[15px] font-semibold tabular-nums mt-1 text-[var(--text-primary)]">
                 {frameStats.lastTransferLatencyMs} ms last update
               </div>
@@ -248,7 +254,10 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
               </p>
             </div>
             <div className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] df-card-surface transition-colors">
-              <div className="text-[12px] text-[var(--text-secondary)]">Brightness</div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] text-[var(--text-secondary)]">Brightness</span>
+                <Sun size={14} className="text-[var(--status-warning)]" />
+              </div>
               <div className="flex items-center gap-3 mt-2">
                 <input
                   aria-label="Device brightness"
@@ -474,14 +483,87 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
           </div>
         )}
 
-        {(deviceDetailTab === "Controls" ||
-          deviceDetailTab === "Display" ||
-          deviceDetailTab === "Advanced") && (
-          <div key={deviceDetailTab} id={`device-panel-${deviceDetailTab}`} role="tabpanel" aria-labelledby={`device-tab-${deviceDetailTab}`} className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-3 animate-fade-in">
+        {deviceDetailTab === "Controls" && (
+          <div key="Controls" id="device-panel-Controls" role="tabpanel" aria-labelledby="device-tab-Controls" className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-3 animate-fade-in">
             <div className="flex items-center justify-between gap-3">
-              <div className="text-sm font-bold text-[var(--text-primary)]">
-                {deviceDetailTab} Configuration
+              <div className="text-sm font-bold text-[var(--text-primary)]">Hardware Controls</div>
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                {activeDevice.keys.count} keys{activeDevice.encoders ? ` · ${activeDevice.encoders.count} knobs` : ""}
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
+                <div className="text-[11px] text-[var(--text-muted)]">Key Matrix</div>
+                <div className="font-mono text-[var(--text-primary)] mt-1">
+                  {activeDevice.keys.count} LCD keys ({activeDevice.keys.rows} rows × {activeDevice.keys.cols} cols)
+                </div>
               </div>
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
+                <div className="text-[11px] text-[var(--text-muted)]">Touch Strip</div>
+                <div className="font-mono text-[var(--text-primary)] mt-1">
+                  {activeDevice.touchStrip
+                    ? `${activeDevice.touchStrip.zones} zones · ${activeDevice.touchStrip.supportsSwipe ? "Tap & swipe" : "Tap"}`
+                    : "Not present on this model"}
+                </div>
+              </div>
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
+                <div className="text-[11px] text-[var(--text-muted)]">Rotary Encoders</div>
+                <div className="font-mono text-[var(--text-primary)] mt-1">
+                  {activeDevice.encoders
+                    ? `${activeDevice.encoders.count} dials · ${activeDevice.encoders.supportsPush ? "Push supported" : "Turn only"} · ${activeDevice.encoders.detentsPerRevolution} steps/rev`
+                    : "Not present on this model"}
+                </div>
+              </div>
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
+                <div className="text-[11px] text-[var(--text-muted)]">Brightness Control</div>
+                <div className="font-mono text-[var(--text-primary)] mt-1">
+                  {activeDevice.supportsBrightness ? `Supported (${activeDevice.brightness}%)` : "Fixed brightness"}
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {deviceDetailTab === "Display" && (
+          <div key="Display" id="device-panel-Display" role="tabpanel" aria-labelledby="device-tab-Display" className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-3 animate-fade-in">
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-sm font-bold text-[var(--text-primary)]">Display &amp; Image Pipeline</div>
+              <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
+                {activeDevice.keys.pixelWidth}×{activeDevice.keys.pixelHeight}px @ {activeDevice.keys.rotation}°
+              </span>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
+                <div className="text-[11px] text-[var(--text-muted)]">Key Screen Resolution</div>
+                <div className="font-mono text-[var(--text-primary)] mt-1">
+                  {activeDevice.keys.pixelWidth}×{activeDevice.keys.pixelHeight}px · {activeDevice.keys.rotation}° orientation
+                </div>
+              </div>
+              {activeDevice.touchStrip && (
+                <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
+                  <div className="text-[11px] text-[var(--text-muted)]">Touch Strip Resolution</div>
+                  <div className="font-mono text-[var(--text-primary)] mt-1">
+                    {activeDevice.touchStrip.pixelWidth}×{activeDevice.touchStrip.pixelHeight}px across {activeDevice.touchStrip.zones} zones
+                  </div>
+                </div>
+              )}
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
+                <div className="text-[11px] text-[var(--text-muted)]">Frame Deduplication</div>
+                <div className="font-mono text-[var(--text-primary)] mt-1 tabular-nums">
+                  {frameStats.framesDeduplicatedSkipped} skipped · {(frameStats.bytesSaved / 1024).toFixed(1)} KB saved
+                </div>
+              </div>
+            </div>
+            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+              PNG, JPEG, WebP, and GIF uploads are fitted to those pixels. GIF playback is paced at 80ms or slower so the USB LCD bus stays responsive.
+            </p>
+          </div>
+        )}
+
+        {deviceDetailTab === "Advanced" && (
+          <div key="Advanced" id="device-panel-Advanced" role="tabpanel" aria-labelledby="device-tab-Advanced" className="p-4 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-3 animate-fade-in">
+            <div className="flex items-center justify-between gap-3">
+              <div className="text-sm font-bold text-[var(--text-primary)]">USB &amp; Driver Identity</div>
               <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
                 VID:PID {activeDevice.vidPidHex}
               </span>
@@ -492,31 +574,20 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
                 <div className="font-mono text-[var(--text-primary)] mt-1 break-all">{activeDevice.hidPath || "Virtual Simulator Bus"}</div>
               </div>
               <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
-                <div className="text-[11px] text-[var(--text-muted)]">Key Matrix</div>
+                <div className="text-[11px] text-[var(--text-muted)]">Protocol &amp; Driver</div>
                 <div className="font-mono text-[var(--text-primary)] mt-1">
-                  {activeDevice.keys.count} keys ({activeDevice.keys.rows}×{activeDevice.keys.cols}) · {activeDevice.keys.pixelWidth}×{activeDevice.keys.pixelHeight}px @ {activeDevice.keys.rotation}°
+                  {activeDevice.driverName} · {activeDevice.protocolFamily}
                 </div>
               </div>
-              {activeDevice.touchStrip && (
-                <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
-                  <div className="text-[11px] text-[var(--text-muted)]">Touch Strip</div>
-                  <div className="font-mono text-[var(--text-primary)] mt-1">
-                    {activeDevice.touchStrip.zones} zones · {activeDevice.touchStrip.pixelWidth}×{activeDevice.touchStrip.pixelHeight}px
-                  </div>
-                </div>
-              )}
-              {activeDevice.encoders && (
-                <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
-                  <div className="text-[11px] text-[var(--text-muted)]">Rotary Encoders</div>
-                  <div className="font-mono text-[var(--text-primary)] mt-1">
-                    {activeDevice.encoders.count} dials with RGB LED rings
-                  </div>
-                </div>
-              )}
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
+                <div className="text-[11px] text-[var(--text-muted)]">Serial Number</div>
+                <div className="font-mono text-[var(--text-primary)] mt-1">{activeDevice.serialNumber}</div>
+              </div>
+              <div className="p-3 rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition-colors">
+                <div className="text-[11px] text-[var(--text-muted)]">Firmware</div>
+                <div className="font-mono text-[var(--text-primary)] mt-1">{activeDevice.firmwareVersion}</div>
+              </div>
             </div>
-            <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
-              PNG, JPEG, WebP, and GIF uploads are fitted to those pixels. GIF playback is paced at 80ms or slower.
-            </p>
           </div>
         )}
         </>

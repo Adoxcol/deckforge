@@ -38,7 +38,7 @@ export const UpdatesPanel: React.FC<{ card: string }> = ({ card }) => {
 
   return (
     <section className={card} aria-labelledby="updates-heading">
-      <div className="flex items-center gap-2 text-[var(--text-primary)]"><Download size={17} /><h2 id="updates-heading" className="font-semibold">Updates</h2></div>
+      <div className="flex items-center gap-2 text-[var(--text-primary)]"><Download size={16} className="text-[var(--accent-text)]" /><h2 id="updates-heading" className="text-sm font-semibold">Updates</h2></div>
       <p className="text-xs leading-relaxed">
         DeckForge looks for a new version on GitHub while it runs, downloads it in the background, and installs it when you quit from the tray. You can also install one now. Updates are signed, so only builds made from this project install.
       </p>

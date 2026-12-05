@@ -315,17 +315,17 @@ export const MacroStudio: React.FC<{
                 const Glyph = kind.Icon;
                 const selected = index === selectedStepIdx;
                 return (
-                  <div key={item.id} className="relative">
+                  <div key={item.id} className="relative mb-3 last:mb-0">
                     <button
                       type="button"
                       aria-pressed={selected}
                       onClick={() => onSelectStep(index)}
-                      className={`w-full text-left rounded-2xl border p-3 mb-3 cursor-pointer transition-all ${
+                      className={`w-full text-left rounded-2xl border p-3 cursor-pointer transition-all ${
                         selected ? "bg-[var(--bg-elevated)] border-[var(--accent-primary)] ring-1 ring-[var(--accent-primary)] shadow-md" : "bg-[var(--bg-panel)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[0.5px]"
                       }`}
                     >
                       <span
-                        className={`absolute -left-8 top-4 w-4 h-4 rounded-full border-2 border-[var(--bg-app)] transition-transform ${selected ? "scale-110 ring-2 ring-[var(--accent-primary)]/40" : ""}`}
+                        className={`absolute -left-6 top-4 w-4 h-4 rounded-full border-2 border-[var(--bg-app)] transition-transform ${selected ? "scale-110 ring-2 ring-[var(--accent-primary)]/40" : ""}`}
                         style={{ background: kind.color }}
                       />
                       <div className="flex items-center gap-3">
@@ -388,7 +388,7 @@ export const MacroStudio: React.FC<{
                     steps: current.steps.map((item, index) => (index === selectedStepIdx ? { ...item, label } : item)),
                   }));
                 }}
-                className="h-8 px-2.5 rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none transition-colors"
+                className="h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none transition-colors"
               />
             </div>
             <div className="flex flex-col gap-1">
@@ -406,7 +406,7 @@ export const MacroStudio: React.FC<{
                     ),
                   }));
                 }}
-                className="h-8 px-2 rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+                className="h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
               >
                 {BLOCKS.map((kind) => (
                   <option key={kind.type} value={kind.type}>
@@ -428,7 +428,7 @@ export const MacroStudio: React.FC<{
                       steps: current.steps.map((item, index) => (index === selectedStepIdx ? { ...item, parameter } : item)),
                     }));
                   }}
-                  className="h-8 px-2 rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+                  className="h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
                 >
                   {profiles.map((profile) => (
                     <option key={profile.id} value={profile.id}>
@@ -447,7 +447,7 @@ export const MacroStudio: React.FC<{
                       steps: current.steps.map((item, index) => (index === selectedStepIdx ? { ...item, parameter } : item)),
                     }));
                   }}
-                  className="h-8 px-2.5 rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs font-mono text-[var(--text-primary)] outline-none transition-colors"
+                  className="h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs font-mono text-[var(--text-primary)] outline-none transition-colors"
                 />
               )}
             </div>
@@ -459,7 +459,7 @@ export const MacroStudio: React.FC<{
                   updateMacro(current => ({ ...current, steps: current.steps.map((item, index) =>
                     index === selectedStepIdx ? { ...item, timeoutMs } : item) }));
                 }}
-                className="h-8 px-2.5 rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs font-mono tabular-nums text-[var(--text-primary)] outline-none transition-colors" />
+                className="h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs font-mono tabular-nums text-[var(--text-primary)] outline-none transition-colors" />
               <p className="text-[10px] text-[var(--text-muted)] leading-snug">Timeout or Stop ends the chain. An action already dispatched cannot be undone.</p>
             </div>
             <div className="flex flex-col gap-1">
@@ -474,7 +474,7 @@ export const MacroStudio: React.FC<{
                     steps: current.steps.map((item, index) => (index === selectedStepIdx ? { ...item, onError } : item)),
                   }));
                 }}
-                className="h-8 px-2 rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+                className="h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
               >
                 <option value="Stop">Stop the chain</option>
                 <option value="Continue">Keep going</option>

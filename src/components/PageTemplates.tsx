@@ -200,10 +200,12 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
           {/* Cards */}
           <div className="overflow-y-auto p-4">
             {visible.length === 0 ? (
-              <div className="h-full flex flex-col items-center justify-center text-center text-[var(--text-muted)] gap-2">
-                <BookmarkPlus size={26} />
-                <div className="text-sm text-[var(--text-secondary)]">No saved templates yet</div>
-                <div className="text-xs max-w-[260px]">
+              <div className="h-full flex flex-col items-center justify-center text-center text-[var(--text-muted)] gap-2.5">
+                <span className="w-11 h-11 rounded-xl bg-[var(--bg-panel)] border border-[var(--border-subtle)] flex items-center justify-center text-[var(--text-muted)]">
+                  <BookmarkPlus size={20} />
+                </span>
+                <div className="text-sm font-medium text-[var(--text-secondary)]">No saved templates yet</div>
+                <div className="text-xs max-w-[260px] leading-relaxed">
                   Build a page you like, open this window, and use “Save current page as template”.
                 </div>
               </div>

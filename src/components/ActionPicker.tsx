@@ -123,7 +123,7 @@ export const ActionPicker: React.FC<{
             event.preventDefault();
           }
         }}
-        className="w-full h-8 pl-2 pr-1.5 rounded-md bg-[var(--bg-app)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]/40 focus-visible:border-[var(--accent-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/40 text-xs text-[var(--text-primary)] outline-none flex items-center gap-2 cursor-pointer transition-all"
+        className="w-full h-8 pl-2 pr-1.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]/40 focus-visible:border-[var(--accent-primary)] focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/40 text-xs text-[var(--text-primary)] outline-none flex items-center gap-2 cursor-pointer transition-all"
       >
         {current?.iconName && <DeckIcon name={current.iconName} size={13} className="shrink-0 text-[var(--text-secondary)]" />}
         <span className="truncate text-left flex-1">{current ? current.actionLabel : value || "Choose an action"}</span>
@@ -184,8 +184,10 @@ export const ActionPicker: React.FC<{
                           onMouseMove={() => setCursor(i)}
                           onClick={() => choose(choice)}
                           title={choice.description}
-                          className={`mx-1.5 w-[calc(100%-0.75rem)] flex items-center gap-2 px-2.5 py-1.5 rounded-md text-left text-xs cursor-pointer transition-colors ${
-                            active ? "bg-[var(--accent-soft)] text-[var(--text-primary)]" : ""
+                          className={`mx-1.5 w-[calc(100%-0.75rem)] flex items-center gap-2 px-2.5 py-1.5 rounded-md border text-left text-xs cursor-pointer transition-colors ${
+                            active
+                              ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/35 text-[var(--text-primary)]"
+                              : "border-transparent hover:bg-[var(--bg-elevated)]/60"
                           } ${selected ? "text-[var(--accent-text)] font-semibold" : "text-[var(--text-primary)]"}`}
                         >
                           {choice.iconName ? (

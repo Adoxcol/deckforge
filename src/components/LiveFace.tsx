@@ -48,8 +48,8 @@ export function LevelMeter({ percent, accent, muted }: { percent: number; accent
       {Array.from({ length: 8 }, (_, index) => (
         <span
           key={index}
-          className="h-1 flex-1 rounded-sm"
-          style={{ background: index < filled && !muted ? accent : "#272D3D" }}
+          className="h-1 flex-1 rounded-full transition-colors duration-150"
+          style={{ background: index < filled && !muted ? accent : "rgba(255, 255, 255, 0.1)" }}
         />
       ))}
     </span>

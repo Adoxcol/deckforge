@@ -246,7 +246,10 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
               if (look.title === activeKey.title && look.level == null) return null;
               return (
                 <div className="mt-1.5 flex flex-col gap-1">
-                  <div className="text-[10.5px] text-[var(--status-success)] truncate">Live · {look.title}</div>
+                  <div className="flex items-center gap-1.5 text-[10.5px] font-medium text-[var(--status-success)] truncate">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--status-success)] shrink-0" aria-hidden />
+                    <span className="truncate">Live · {look.title}</span>
+                  </div>
                   {look.level != null && <LevelMeter percent={look.level} accent={activeKey.accentColor} muted={look.muted} />}
                 </div>
               );
@@ -693,7 +696,7 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
             {!activeKey.actionId.startsWith("obs.") && [activeKey.doublePress?.actionId, activeKey.hold?.actionId].some((action) => action?.startsWith("obs.")) && (
               <ObsConnection obsSettings={obsSettings} onSave={saveObs} />
             )}
-            <div className="pt-1 border-t border-[var(--border-subtle)]/70">
+            <div className="pt-2 border-t border-[var(--border-subtle)]/70">
               <span className="text-[11px] font-semibold text-[var(--text-secondary)] px-0.5">Key Face</span>
             </div>
             <div className="p-2.5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-2.5">

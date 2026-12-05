@@ -148,8 +148,8 @@ export function MediaLibrary({ clips, onStored, onUse, onClose }: Props) {
         <button type="submit" className={button} disabled={busy || !url.trim()}>Import link</button>
       </form>
       <p className="text-[11px] text-[var(--text-muted)]">Import files you own or have permission to use. Up to 8 MB. Webpage links are not image files.</p>
-      {error && <p role="alert" className="text-xs text-[var(--status-warning)]">{error}</p>}
-      {busy && <p role="status" className="text-xs text-[var(--accent-text)] flex items-center gap-1.5"><RefreshCw size={12} className="animate-spin"/>Preparing media...</p>}
+      {error && <p role="alert" className="rounded-lg border border-[var(--status-warning)]/35 bg-[var(--status-warning)]/10 px-3 py-2 text-xs text-[var(--status-warning)]">{error}</p>}
+      {busy && <p role="status" className="rounded-lg border border-[var(--accent-primary)]/30 bg-[var(--accent-soft)]/70 px-3 py-2 text-xs text-[var(--accent-text)] flex items-center gap-2"><RefreshCw size={12} className="animate-spin"/>Preparing media...</p>}
       {tab === "Find GIFs" ? <>
         <p className="text-[11px] text-[var(--text-muted)]">Search Wikimedia Commons. Each GIF has its own license; check its file page before sharing or publishing it.</p>
         <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 p-0.5">
