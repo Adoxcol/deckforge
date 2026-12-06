@@ -56,6 +56,7 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
   const [bindingCursor, setBindingCursor] = React.useState(0);
   const [appsOpen, setAppsOpen] = React.useState(false);
   const bindingListboxId = React.useId();
+  const bindingListRef = React.useRef<HTMLDivElement>(null);
   const bindingHits = React.useMemo(
     () => searchBindings(profiles, bindingQuery, macros.map((macro) => ({ id: macro.id, name: macro.name }))),
     [profiles, bindingQuery, macros],
@@ -63,6 +64,10 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
   React.useEffect(() => {
     setBindingCursor(0);
   }, [bindingQuery]);
+  React.useEffect(() => {
+    if (!bindingQuery.trim()) return;
+    bindingListRef.current?.querySelector(`[data-hit="${bindingCursor}"]`)?.scrollIntoView({ block: "nearest" });
+  }, [bindingCursor, bindingQuery]);
   const selectBindingHit = (hit: (typeof bindingHits)[number]) => {
     deckforgeApi.holdAutoSwitch().catch(() => {});
     setSelectedProfileId(hit.profileId);
@@ -256,7 +261,7 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
                           setPickerOpen(false);
                           handleAddProfile(starter);
                         }}
-                        className="group flex items-start gap-2.5 px-2 py-1.5 rounded-[var(--radius-sm)] text-left hover:bg-[var(--bg-elevated)] active:scale-[0.985] cursor-pointer transition-all"
+                        className="group flex items-start gap-2.5 px-2 py-1.5 rounded-[var(--radius-sm)] text-left hover:bg-[var(--bg-elevated)] focus-visible:bg-[var(--bg-elevated)] active:scale-[0.985] cursor-pointer transition-all"
                       >
                         <span
                           className="mt-0.5 w-6 h-6 shrink-0 rounded-[var(--radius-sm)] flex items-center justify-center transition-transform duration-150 group-hover:scale-105"
@@ -317,7 +322,7 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
           )}
         </div>
         {bindingQuery.trim() && (
-          <div id={bindingListboxId} role="listbox" aria-label="Binding results" className="mb-2.5 p-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] ring-1 ring-white/[0.05] shadow-xl flex max-h-52 flex-col gap-0.5 overflow-y-auto animate-pop-in">
+          <div ref={bindingListRef} id={bindingListboxId} role="listbox" aria-label="Binding results" className="mb-2.5 p-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-panel)] ring-1 ring-white/[0.05] shadow-xl flex max-h-52 flex-col gap-0.5 overflow-y-auto animate-pop-in">
             {bindingHits.length === 0 ? (
               <p className="px-2.5 py-3 text-center text-[11px] text-[var(--text-muted)]">No bindings match “{bindingQuery.trim()}”.</p>
             ) : (
@@ -331,6 +336,7 @@ export const WorkspaceSidebar = React.memo(function WorkspaceSidebar({
                   return (
                 <button
                   id={`${bindingListboxId}-hit-${idx}`}
+                  data-hit={idx}
                   key={`${hit.profileId}:${hit.pageIndex}:${hit.surface}:${hit.index}`}
                   type="button"
                   role="option"

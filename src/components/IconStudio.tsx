@@ -132,6 +132,7 @@ export const IconStudio: React.FC<{
   }, [iconQuery]);
   const titleInputId = React.useId();
   const showTitleId = React.useId();
+  const loopAnimId = React.useId();
   const speedId = React.useId();
   const accentColorId = React.useId();
   const surfaceColorId = React.useId();
@@ -156,7 +157,7 @@ export const IconStudio: React.FC<{
                 aria-label={item.title || `Key ${item.index + 1}`}
                 aria-pressed={selected}
                 onClick={() => onSelectKey(item.index)}
-                className={`relative flex aspect-square w-full items-center justify-center rounded-lg border cursor-pointer transition-all ${
+                className={`group relative flex aspect-square w-full items-center justify-center rounded-lg border cursor-pointer active:scale-[0.96] transition-all ${
                   selected ? "border-[var(--accent-primary)] ring-2 ring-[var(--accent-primary)]/50 ring-offset-2 ring-offset-[var(--bg-sidebar)] shadow-md" : "border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:-translate-y-[0.5px]"
                 }`}
                 style={{
@@ -167,6 +168,14 @@ export const IconStudio: React.FC<{
                       : item.bgColor,
                 }}
               >
+                <span
+                  aria-hidden
+                  className={`pointer-events-none absolute left-1 top-1 px-1 rounded text-[8.5px] font-mono tabular-nums leading-tight transition-opacity ${
+                    selected ? "bg-[var(--accent-primary)] text-white opacity-90" : "bg-black/55 text-[var(--text-secondary)] opacity-0 group-hover:opacity-85 group-focus-visible:opacity-85"
+                  }`}
+                >
+                  {item.index + 1}
+                </span>
                 <DeckIcon name={item.iconName} size={16} color={item.accentColor} />
                 {item.media && <span className="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-[var(--accent-text)]" />}
               </button>
@@ -265,7 +274,7 @@ export const IconStudio: React.FC<{
       </main>
 
       <aside className="min-h-0 bg-[var(--bg-sidebar)] border-l border-[var(--border-subtle)] flex flex-col overflow-hidden">
-        <div className="shrink-0 px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+        <div className="shrink-0 min-h-[52px] px-4 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
           <div className="text-sm font-bold text-[var(--text-primary)]">
             {layer === "picture" ? "Picture" : layer === "title" ? "Title" : layer === "icon" ? "Icon" : "Background"}
           </div>
@@ -330,8 +339,9 @@ export const IconStudio: React.FC<{
                   />
                 </div>
                 <div className="flex items-center justify-between rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-panel)] px-2.5 py-2">
-                  <span className="text-xs text-[var(--text-secondary)] select-none">Loop animation</span>
+                  <label htmlFor={loopAnimId} className="text-xs text-[var(--text-secondary)] cursor-pointer select-none">Loop animation</label>
                   <ToggleSwitch
+                    id={loopAnimId}
                     checked={face.media.loopPlayback}
                     ariaLabel="Loop animation"
                     onChange={() => onMediaPatch({ loopPlayback: !face.media?.loopPlayback })}
@@ -455,7 +465,7 @@ export const IconStudio: React.FC<{
                   aria-label={`Use ${look.name} look`}
                   aria-pressed={face.accentColor === look.accent}
                   onClick={() => onChange({ accentColor: look.accent, bgColor: look.bg, backgroundStyle: "Gradient" })}
-                  className={`h-9 rounded-lg border cursor-pointer transition-transform ${face.accentColor === look.accent ? "border-white ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--bg-sidebar)] scale-105" : "border-white/10 hover:scale-105"}`}
+                  className={`h-9 rounded-lg border cursor-pointer active:scale-95 transition-transform ${face.accentColor === look.accent ? "border-white ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--bg-sidebar)] scale-105" : "border-white/10 hover:scale-105"}`}
                   style={{ background: `linear-gradient(160deg, ${look.accent}, ${look.bg})` }}
                 />
               ))}

@@ -199,7 +199,7 @@ export const ActionDrawer = React.memo(function ActionDrawer({
           })}
         </div>
         <div className="ml-auto flex items-center gap-1.5 shrink-0">
-          <span className="hidden lg:inline-flex items-center px-2 h-7 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[10.5px] font-mono text-[var(--text-muted)]">
+          <span className="hidden md:inline-flex items-center px-2 h-7 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[10.5px] font-mono text-[var(--text-muted)]">
             Target: <span className="ml-1 text-[var(--text-secondary)]">{assignTargetLabel}</span>
           </span>
           <button

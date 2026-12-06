@@ -33,7 +33,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
   setSurfaceIndex,
 }) => {
   return (
-    <div className="min-h-13 px-4 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between flex-wrap gap-3 shrink-0 bg-[var(--bg-app)]">
+    <div className="min-h-[52px] px-4 py-2 border-b border-[var(--border-subtle)] flex items-center justify-between flex-wrap gap-3 shrink-0 bg-[var(--bg-app)]">
       <div className="flex items-center gap-2.5 min-w-0">
         <span className="w-7 h-7 rounded-md bg-[var(--accent-soft)] border border-[var(--accent-primary)]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] flex items-center justify-center shrink-0">
           <DeckIcon name={activeProfile.icon} size={14} color="var(--accent-text)" />
@@ -58,7 +58,7 @@ export const WorkspaceToolbar: React.FC<WorkspaceToolbarProps> = ({
               setSurface("key");
               setSurfaceIndex(0);
             }}
-            className="bg-transparent text-xs font-semibold text-[var(--text-primary)] outline-none focus-ring-none cursor-pointer"
+            className="df-select bg-transparent text-xs font-semibold text-[var(--text-primary)] outline-none focus-ring-none cursor-pointer"
           >
             {connectedDevices.map((d) => (
               <option key={d.id} value={d.id} className="bg-[var(--bg-panel)] text-[var(--text-primary)]">

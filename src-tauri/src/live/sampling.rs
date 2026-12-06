@@ -86,11 +86,12 @@ pub(crate) struct FaceNeeds {
     pub(crate) media: bool,
     pub(crate) audio: bool,
     pub(crate) stats: bool,
+    pub(crate) batteries: bool,
 }
 
 impl FaceNeeds {
     fn or(self, other: Self) -> Self {
-        Self { media: self.media || other.media, audio: self.audio || other.audio, stats: self.stats || other.stats }
+        Self { batteries: self.batteries || other.batteries, media: self.media || other.media, audio: self.audio || other.audio, stats: self.stats || other.stats }
     }
 }
 
@@ -99,6 +100,7 @@ fn note_face_action(needs: &mut FaceNeeds, action: &str) {
         "media.play_pause" | "media.now_playing" | "media.next" | "media.prev" | "media.stop" => needs.media = true,
         "audio.mute_mic" | "audio.volume_mute" | "audio.volume_up" | "audio.volume_down" => needs.audio = true,
         "sys.cpu" | "sys.ram" | "sys.clock" => needs.stats = true,
+        "battery.mouse" | "battery.headset" => needs.batteries = true,
         _ => {}
     }
 }
@@ -148,6 +150,7 @@ fn read_face(previous: &DeckFaceState, needs_apps: bool, needs_foreground: bool,
         Vec::new()
     };
     DeckFaceState {
+        batteries: if face_needs.batteries { crate::battery::snapshot() } else { Default::default() },
         media_playing: playing,
         media_title: title,
         mic_muted,
@@ -361,7 +364,7 @@ fn render_face_frames(dev: &DeviceDescriptor, page: &ProfilePage, face: &DeckFac
                 continue;
             }
             let value = styled_zone_value(zone, face);
-            if value == zone.value_text {
+            if value == zone.value_text && !zone.tap_action_id.starts_with("battery.") {
                 continue;
             }
             let jpeg = encode_touch_strip_jpeg(

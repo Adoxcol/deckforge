@@ -156,7 +156,7 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
   return (
     <aside className="min-h-0 bg-[var(--bg-sidebar)] border-l border-[var(--border-subtle)] flex flex-col overflow-hidden">
       {library && <MediaLibrary clips={mediaLibrary} onStored={onMediaStored} onUse={library.use} onClose={() => setLibrary(null)} />}
-      <div className="shrink-0 px-4 py-3 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
+      <div className="shrink-0 min-h-[52px] px-4 py-2.5 border-b border-[var(--border-subtle)] flex items-center justify-between gap-2">
         <h2 className="text-[13.5px] font-bold text-[var(--text-primary)] tracking-tight">
           {surface === "zone"
             ? "Touch Zone"
@@ -314,7 +314,30 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                 className="w-full h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none transition-colors"
               />
             </div>
-            <ActionBinding
+            <label className="flex flex-col gap-1 text-[11.5px] text-[var(--text-secondary)]">
+              Battery display
+              <select
+                aria-label="Touchscreen battery display"
+                value={activeZone.tapActionId.startsWith("battery.") ? activeZone.tapActionId : ""}
+                onChange={(event) => {
+                  const source = event.target.value;
+                  updateSelectedZone(activeZone.index, {
+                    tapActionId: source || "none", tapActionParam: "",
+                    label: source === "battery.mouse" ? "LAMZU" : source === "battery.headset" ? "HEADSET" : "ZONE",
+                    valueText: source ? "Unavailable" : "", media: null,
+                  });
+                }}
+                className="h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
+              >
+                <option value="">Off</option>
+                <option value="battery.mouse">LAMZU Maya X battery</option>
+                <option value="battery.headset">Corsair HS80 battery</option>
+              </select>
+            </label>
+            {activeZone.tapActionId.startsWith("battery.") && (
+              <p className="text-[11px] text-[var(--text-secondary)]">Updates every 30 seconds. Tapping has no action. Remove full-strip artwork to show battery indicators on the deck.</p>
+            )}
+            {!activeZone.tapActionId.startsWith("battery.") && <ActionBinding
               label="Tap"
               onBrowse={browseActions}
               actionId={activeZone.tapActionId}
@@ -333,7 +356,7 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                 });
               }}
               paramOptions={paramOptionsFor(activeZone.tapActionId)}
-            />
+            />}
             {activeZone.tapActionId.startsWith("obs.") && (
               <ObsConnection obsSettings={obsSettings} onSave={saveObs} />
             )}
@@ -392,7 +415,7 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                       aria-pressed={selected}
                       onClick={() => onKnobLedChange(activeEncoder.index, hex)}
                       style={{ backgroundColor: hex }}
-                      className={`w-6 h-6 rounded-md justify-self-center cursor-pointer transition-transform ${
+                      className={`w-6 h-6 rounded-md justify-self-center cursor-pointer active:scale-95 transition-transform ${
                         selected
                           ? "ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--bg-panel)] scale-110"
                           : "border border-white/15 hover:scale-105"
@@ -723,7 +746,7 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                       titleSize: e.target.value as "Small" | "Medium" | "Large",
                     })
                   }
-                  className="w-36 h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+                  className="df-select w-36 h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
                 >
                   <option value="Small" className="bg-[var(--bg-panel)]">Small</option>
                   <option value="Medium" className="bg-[var(--bg-panel)]">Medium</option>
@@ -743,7 +766,7 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                       backgroundStyle: e.target.value as "Gradient" | "Solid" | "Image",
                     })
                   }
-                  className="w-36 h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+                  className="df-select w-36 h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
                 >
                   <option value="Gradient" className="bg-[var(--bg-panel)]">Gradient</option>
                   <option value="Solid" className="bg-[var(--bg-panel)]">Solid Surface</option>
@@ -770,7 +793,7 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                       aria-pressed={activeKey.accentColor === acc}
                       onClick={() => updateSelectedKey({ accentColor: acc, bgColor: bg })}
                       style={{ backgroundColor: acc }}
-                      className={`w-6 h-6 rounded-md border cursor-pointer transition-transform ${
+                      className={`w-6 h-6 rounded-md border cursor-pointer active:scale-95 transition-transform ${
                         activeKey.accentColor === acc
                           ? "border-white ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--bg-panel)] scale-110 shadow-sm"
                           : "border-white/15 hover:scale-105"

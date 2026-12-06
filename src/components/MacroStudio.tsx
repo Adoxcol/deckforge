@@ -126,11 +126,19 @@ export const MacroStudio: React.FC<{
         <button
           type="button"
           onClick={createMacro}
-          className="h-9 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer df-cta active:scale-[0.98] transition-all"
+          className="h-9 shrink-0 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer df-cta active:scale-[0.98] transition-all"
         >
           <Plus size={14} />
           New chain
         </button>
+        {macros.length > 0 && (
+          <div className="flex items-center justify-between px-1 pt-1 text-[11px] font-semibold tracking-wide text-[var(--text-secondary)]">
+            <span>Saved chains</span>
+            <span className="text-[10px] font-mono tabular-nums px-1.5 py-0.5 rounded-full bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-muted)]">
+              {macros.length}
+            </span>
+          </div>
+        )}
         {macros.length === 0 ? (
           <div className="px-3 py-4 rounded-xl border border-dashed border-[var(--border-subtle)] bg-[var(--bg-panel)]/40 text-center text-[11.5px] text-[var(--text-muted)]">
             No macro chains yet. Create one to get started.
@@ -203,7 +211,7 @@ export const MacroStudio: React.FC<{
                   placeholder="Chain name"
                   value={macro.name}
                   onChange={(event) => updateMacro((current) => ({ ...current, name: event.target.value, lastEditedMs: Date.now() }))}
-                  className="w-full bg-transparent hover:bg-[var(--bg-panel)]/50 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--border-subtle)] text-xl font-bold tracking-tight text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
+                  className="w-full bg-transparent hover:bg-[var(--bg-panel)]/50 hover:border-[var(--border-subtle)]/70 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--accent-primary)] text-xl font-bold tracking-tight text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
                 />
                 <input
                   aria-label="Macro chain description"
@@ -212,7 +220,7 @@ export const MacroStudio: React.FC<{
                   onChange={(event) =>
                     updateMacro((current) => ({ ...current, description: event.target.value, lastEditedMs: Date.now() }))
                   }
-                  className="w-full mt-1 bg-transparent hover:bg-[var(--bg-panel)]/50 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
+                  className="w-full mt-1 bg-transparent hover:bg-[var(--bg-panel)]/50 hover:border-[var(--border-subtle)]/70 focus:bg-[var(--bg-panel)] rounded-md px-2 -mx-2 py-0.5 border border-transparent focus:border-[var(--accent-primary)] text-xs text-[var(--text-secondary)] placeholder:text-[var(--text-muted)] outline-none transition-colors"
                 />
               </div>
               <div className="flex items-center gap-2 shrink-0">
@@ -365,15 +373,16 @@ export const MacroStudio: React.FC<{
         )}
       </main>
 
-      <aside className="min-h-0 bg-[var(--bg-sidebar)] border-l border-[var(--border-subtle)] p-4 flex flex-col gap-3 overflow-y-auto">
-        <div className="flex items-center justify-between pb-2.5 border-b border-[var(--border-subtle)]">
-          <div className="text-sm font-bold text-[var(--text-primary)]">Block</div>
+      <aside className="min-h-0 bg-[var(--bg-sidebar)] border-l border-[var(--border-subtle)] flex flex-col overflow-hidden">
+        <div className="shrink-0 min-h-[52px] px-4 py-2.5 flex items-center justify-between border-b border-[var(--border-subtle)]">
+          <div className="text-[13.5px] font-bold tracking-tight text-[var(--text-primary)]">Block</div>
           {macro && step && (
             <span className="text-[10.5px] font-mono px-2 py-0.5 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] text-[var(--text-secondary)]">
               #{selectedStepIdx + 1} · {blockFor(step.stepType).title}
             </span>
           )}
         </div>
+        <div className="flex-1 min-h-0 overflow-y-auto p-4 flex flex-col gap-3">
         {macro && step ? (
           <div key={`${macro.id}-${selectedStepIdx}`} className="flex flex-col gap-3 animate-fade-in">
             <div className="flex flex-col gap-1">
@@ -406,7 +415,7 @@ export const MacroStudio: React.FC<{
                     ),
                   }));
                 }}
-                className="h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+                className="df-select h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
               >
                 {BLOCKS.map((kind) => (
                   <option key={kind.type} value={kind.type}>
@@ -428,7 +437,7 @@ export const MacroStudio: React.FC<{
                       steps: current.steps.map((item, index) => (index === selectedStepIdx ? { ...item, parameter } : item)),
                     }));
                   }}
-                  className="h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+                  className="df-select h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
                 >
                   {profiles.map((profile) => (
                     <option key={profile.id} value={profile.id}>
@@ -474,7 +483,7 @@ export const MacroStudio: React.FC<{
                     steps: current.steps.map((item, index) => (index === selectedStepIdx ? { ...item, onError } : item)),
                   }));
                 }}
-                className="h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+                className="df-select h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
               >
                 <option value="Stop">Stop the chain</option>
                 <option value="Continue">Keep going</option>
@@ -575,6 +584,7 @@ export const MacroStudio: React.FC<{
             ))}
           </div>
         )}
+        </div>
       </aside>
     </div>
   );

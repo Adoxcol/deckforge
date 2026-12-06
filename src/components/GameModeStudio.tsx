@@ -630,7 +630,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
               onClick={() => void save({ ...config, activeMode: mode.id })}
               disabled={config.activeMode === mode.id}
               aria-label="Use this mode for auto start and the deck key"
-              className={`h-7 px-2.5 rounded-md text-[12px] flex items-center gap-1.5 border cursor-pointer disabled:cursor-default transition-colors ${
+              className={`h-8 px-2.5 rounded-md text-[12px] flex items-center gap-1.5 border cursor-pointer disabled:cursor-default transition-colors ${
                 config.activeMode === mode.id
                   ? "border-[var(--status-warning)]/40 text-[var(--status-warning)] bg-[var(--status-warning)]/8"
                   : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]"
@@ -646,7 +646,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
               type="button"
               onClick={() => void exportMode()}
               aria-label="Export this mode to a file"
-              className="ml-auto h-7 px-2.5 rounded-md text-[12px] flex items-center gap-1.5 border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] cursor-pointer transition-colors"
+              className="ml-auto h-8 px-2.5 rounded-md text-[12px] flex items-center gap-1.5 border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--accent-primary)] hover:bg-[var(--bg-elevated)]/60 hover:text-[var(--text-primary)] active:scale-[0.98] cursor-pointer transition-all"
             >
               <Upload size={12} /> Export
             </button>
@@ -655,8 +655,8 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
               onClick={deleteMode}
               disabled={config.modes.length < 2}
               aria-label={confirmDelete ? "Confirm delete mode" : "Delete mode"}
-              className={`h-7 px-2.5 rounded-md text-[12px] flex items-center gap-1.5 border cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed transition-colors ${
-                confirmDelete ? "border-[var(--status-error)]/60 text-[var(--status-error)] bg-[var(--status-error)]/10" : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--status-error)]/50 hover:text-[var(--status-error)]"
+              className={`h-8 px-2.5 rounded-md text-[12px] flex items-center gap-1.5 border cursor-pointer active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100 transition-all ${
+                confirmDelete ? "border-[var(--status-error)]/60 text-[var(--status-error)] bg-[var(--status-error)]/10" : "border-[var(--border-subtle)] text-[var(--text-secondary)] hover:border-[var(--status-error)]/50 hover:bg-[var(--status-error)]/10 hover:text-[var(--status-error)]"
               }`}
             >
               <Trash2 size={12} /> {confirmDelete ? "Click again to delete" : "Delete"}
@@ -883,8 +883,8 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
                   onClick={() => updateMode({ powerPlan: plan.guid })}
                   aria-pressed={on}
                   aria-label={plan.guid === "" ? "Leave the power plan alone" : `Use the ${plan.name} power plan`}
-                  className={`text-left flex items-center gap-3 px-3.5 py-2.5 rounded-lg border cursor-pointer transition-colors ${
-                    on ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/45" : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                  className={`text-left flex items-center gap-3 px-3.5 py-2.5 rounded-lg border cursor-pointer active:scale-[0.99] transition-all ${
+                    on ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/45" : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-panel)]/70"
                   }`}
                 >
                   <Radio checked={on} />
@@ -962,8 +962,8 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
                     type="button"
                     onClick={() => void save({ ...config, restore: option.id })}
                     aria-pressed={config.restore === option.id}
-                    className={`text-left px-3 py-2 rounded-lg border cursor-pointer transition-colors ${
-                      config.restore === option.id ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/60" : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                    className={`text-left px-3 py-2 rounded-lg border cursor-pointer active:scale-[0.99] transition-all ${
+                      config.restore === option.id ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/60" : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-panel)]/70"
                     }`}
                   >
                     <span className="block text-[12.5px] font-medium text-[var(--text-primary)]">{option.title}</span>
@@ -981,8 +981,8 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
                     type="button"
                     onClick={() => void save({ ...config, elevate: option.id })}
                     aria-pressed={config.elevate === option.id}
-                    className={`text-left px-3 py-2 rounded-lg border cursor-pointer transition-colors ${
-                      config.elevate === option.id ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/60" : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
+                    className={`text-left px-3 py-2 rounded-lg border cursor-pointer active:scale-[0.99] transition-all ${
+                      config.elevate === option.id ? "bg-[var(--accent-soft)] border-[var(--accent-primary)]/60" : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] hover:border-[var(--border-strong)] hover:bg-[var(--bg-panel)]/70"
                     }`}
                   >
                     <span className="block text-[12.5px] font-medium text-[var(--text-primary)]">{option.title}</span>
@@ -1002,7 +1002,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
 
       {/* Report column */}
       <aside className="min-h-0 border-t lg:border-t-0 lg:border-l border-[var(--border-subtle)] bg-[var(--bg-sidebar)] lg:overflow-y-auto p-4 flex flex-col gap-4">
-        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)]/50 p-3 flex flex-col gap-2.5">
+        <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)]/55 df-card-surface p-3 flex flex-col gap-2.5">
           <div className="text-[11px] font-medium tracking-wide text-[var(--text-muted)]">This PC</div>
           <div className="flex items-baseline justify-between gap-3">
             <span className="text-[12px] text-[var(--text-secondary)]">Free memory</span>
@@ -1022,7 +1022,7 @@ export const GameModeStudio: React.FC<{ notify: Notify }> = ({ notify }) => {
           </div>
         </div>
 
-        <div className={`rounded-xl border bg-[var(--bg-panel)]/50 p-3 flex flex-col gap-2 ${config.elevate === "skip" ? "border-[var(--border-subtle)]" : helper.armed && helper.covers ? "border-[var(--status-success)]/30" : "border-[var(--status-warning)]/35"}`}>
+        <div className={`rounded-xl border bg-[var(--bg-panel)]/55 df-card-surface p-3 flex flex-col gap-2 ${config.elevate === "skip" ? "border-[var(--border-subtle)]" : helper.armed && helper.covers ? "border-[var(--status-success)]/30" : "border-[var(--status-warning)]/35"}`}>
           <div className="flex items-center gap-2">
             <Lock size={14} className={config.elevate === "skip" || (helper.armed && helper.covers) ? "text-[var(--text-muted)]" : "text-[var(--status-warning)]"} />
             <h2 className="text-[12.5px] font-semibold text-[var(--text-primary)]">

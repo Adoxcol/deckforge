@@ -138,6 +138,8 @@ pub(crate) fn styled_zone_value(zone: &TouchZoneConfig, face: &DeckFaceState) ->
         return app_audio_label(&zone.tap_action_param, face);
     }
     match zone.tap_action_id.as_str() {
+        "battery.mouse" => face.batteries.mouse.label(),
+        "battery.headset" => face.batteries.headset.label(),
         "media.play_pause" => match face.media_playing {
             Some(true) => {
                 if face.media_title.is_empty() {

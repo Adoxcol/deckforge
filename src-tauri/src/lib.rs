@@ -1,4 +1,5 @@
 pub mod actions;
+mod battery;
 pub mod db;
 pub mod drivers;
 pub mod game_mode;

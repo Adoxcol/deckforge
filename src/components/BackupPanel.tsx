@@ -43,7 +43,7 @@ export function BackupPanel({ onBackup, onRestore }: {
       <p className="text-xs font-medium text-[var(--text-primary)] break-all">{pending.name} · {pending.count} profiles</p>
       <p className="text-xs text-[var(--text-secondary)]">Media will be checked before import. Imported actions and macros may contain local paths or commands; review them before use.</p>
       <div className="flex gap-2">
-        <button type="button" className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer transition-colors" disabled={busy} onClick={() => run(async () => {
+        <button type="button" className="inline-flex items-center gap-2 rounded-lg bg-[var(--accent-primary)] hover:bg-[var(--accent-hover)] active:scale-[0.98] px-3.5 py-2 text-xs font-semibold text-white disabled:opacity-40 cursor-pointer df-cta transition-all" disabled={busy} onClick={() => run(async () => {
           const count = await onRestore(pending.text);
           setPending(null); setMessage(`Restored ${count} profiles as editor drafts. Open the workspace to review and save them. Macros have been queued for local save.`);
         })}>Restore as copies</button>

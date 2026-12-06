@@ -44,7 +44,7 @@ export function AppAudioTarget({ value, onChange }: { value: string; onChange: (
     </div>
     <select aria-label="Choose an app with an audio session" value={isForeground ? "@foreground" : apps.some(app => app.exe === value) ? value : ""}
       onChange={event => { if (event.target.value) onChange(event.target.value); }}
-      className="w-full h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors">
+      className="df-select w-full h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors">
       <option value="">Choose an audio app…</option>
       <option value="@foreground">App in foreground</option>
       {apps.map(app => <option key={app.exe} value={app.exe}>{app.exe} ({app.sessions} {app.sessions === 1 ? "session" : "sessions"})</option>)}

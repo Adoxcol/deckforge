@@ -970,3 +970,18 @@ mod any_game_tests {
         assert_eq!(auto_switch_target(&rules, &profiles, "work", 0, "VALORANT.exe", "", true), Some(("valorant".into(), 0)));
     }
 }
+
+#[test]
+fn battery_touch_zones_render_live_and_unavailable() {
+    let mut page = crate::db::default_profiles()[0].pages[0].clone();
+    page.touch_zones[0].tap_action_id = "battery.mouse".into();
+    page.touch_zones[1].tap_action_id = "battery.headset".into();
+    let mut face = crate::DeckFaceState::default();
+    face.batteries.mouse = crate::battery::BatteryReading { percent: Some(73), charging: true };
+    face.batteries.headset = crate::battery::BatteryReading { percent: Some(42), charging: false };
+    assert_eq!(styled_zone_value(&page.touch_zones[0], &face), "73% charging");
+    assert_eq!(styled_zone_value(&page.touch_zones[1], &face), "42%");
+    assert_eq!(styled_zone_value(&page.touch_zones[0], &crate::DeckFaceState::default()), "Unavailable");
+    assert!(crate::live::sampling::page_face_needs(&page).batteries);
+    assert!(known_action("battery.mouse") && known_action("battery.headset"));
+}

@@ -1,6 +1,6 @@
 import { PerformancePanel } from "../components/PerformancePanel";
 import React, { useState } from "react";
-import { Activity, ArrowRight, RefreshCw, RotateCcw, ShieldCheck, Sun } from "lucide-react";
+import { Activity, ArrowRight, RefreshCw, RotateCcw, ShieldCheck, Sparkles, Sun } from "lucide-react";
 import {
   DEFAULT_KNOB_LED_COLORS,
   type DeviceDescriptor,
@@ -148,9 +148,10 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
             <button
               type="button"
               onClick={() => onBrightness(activeDevice.brightness)}
-              className="h-9 px-3.5 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] active:scale-[0.98] text-xs font-medium cursor-pointer transition-all"
+              className="h-9 px-3.5 rounded-md bg-[var(--bg-panel)] border border-[var(--border-subtle)] hover:bg-[var(--bg-elevated)] hover:border-[var(--border-strong)] active:scale-[0.98] text-xs font-medium flex items-center gap-1.5 cursor-pointer transition-all"
             >
-              Identify deck
+              <Sparkles size={13} className="text-[var(--accent-text)]" />
+              <span>Identify deck</span>
             </button>
             <button
               type="button"
@@ -283,7 +284,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
               <div>
                 <div className="text-[13px] font-bold text-[var(--text-primary)]">Knob LED Ring Colors</div>
                 <p className="text-[11.5px] text-[var(--text-muted)] mt-0.5">
-                  Click a swatch or custom picker to update the hardware knob LEDs live via CRT\0\0SETLB.
+                  Click a swatch or custom picker to update the hardware knob LEDs live.
                 </p>
               </div>
               <div className="flex items-center flex-wrap gap-2 shrink-0">
@@ -365,7 +366,7 @@ export const DevicesScreen: React.FC<DevicesScreenProps> = ({
                           aria-pressed={ledColor === hex}
                           onClick={() => onKnobLedChange(enc.index, hex)}
                           style={{ backgroundColor: hex }}
-                          className={`w-5 h-5 rounded-md cursor-pointer transition-transform ${
+                          className={`w-5 h-5 rounded-md cursor-pointer active:scale-95 transition-transform ${
                             ledColor === hex ? "ring-2 ring-[var(--accent-primary)] ring-offset-2 ring-offset-[var(--bg-sidebar)] scale-110" : "border border-white/15 hover:scale-105"
                           }`}
                         />

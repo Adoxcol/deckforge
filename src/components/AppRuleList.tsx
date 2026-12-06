@@ -207,7 +207,7 @@ export const AppRuleList: React.FC<Props> = ({ rules, profiles, saveRules, showP
         </summary>
         <div className="mt-2.5 flex flex-col gap-2">
           <label className="flex flex-col gap-1 text-[11px] text-[var(--text-secondary)]">Starting profile
-            <select aria-label="Preview starting profile" className={field} value={activePreviewProfileId} onChange={e => setPreviewProfileId(e.target.value)}>
+            <select aria-label="Preview starting profile" className={`${field} df-select`} value={activePreviewProfileId} onChange={e => setPreviewProfileId(e.target.value)}>
               {profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
             </select>
           </label>
@@ -435,7 +435,8 @@ export const AppRuleList: React.FC<Props> = ({ rules, profiles, saveRules, showP
                     type="button"
                     onClick={() => saveRules(rules.filter((x) => x.id !== r.id))}
                     title={`Remove ${appName(r.processName)}`}
-                    className="text-[var(--text-muted)] hover:text-[var(--status-error)] cursor-pointer"
+                    aria-label={`Remove ${appName(r.processName)}`}
+                    className="p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--status-error)] hover:bg-[var(--status-error)]/10 cursor-pointer transition-colors"
                   >
                     <Trash2 size={12} />
                   </button>
@@ -529,7 +530,7 @@ export const PageApps: React.FC<{
       </button>
 
       {open && (
-        <div className="absolute bottom-full mb-2 right-0 sm:left-0 sm:right-auto z-40 w-64 p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)] border border-[var(--border-strong)] ring-1 ring-white/[0.06] shadow-2xl flex flex-col gap-2 animate-pop-in">
+        <div className="absolute bottom-full mb-2 right-0 sm:left-0 sm:right-auto z-40 w-64 p-3 rounded-[var(--radius-md)] bg-[var(--bg-elevated)]/95 backdrop-blur-md border border-[var(--border-strong)] ring-1 ring-white/[0.06] shadow-2xl flex flex-col gap-2 animate-pop-in">
           {open === "add" ? (
             <>
               <div className="text-[12px] font-medium text-[var(--text-primary)]">Open {page.name} when this app is in front</div>
@@ -538,7 +539,7 @@ export const PageApps: React.FC<{
                   type="button"
                   onClick={() => add(ANY_GAME)}
                   title="Any full-screen game, or a program in a Steam, Epic, Xbox or other game folder. An app added on its own still wins."
-                  className="flex items-center gap-2 px-1 py-1 -mx-1 rounded-[var(--radius-sm)] hover:bg-[var(--bg-panel)] text-left cursor-pointer"
+                  className="flex items-center gap-2 px-1.5 py-1 -mx-1 rounded-[var(--radius-sm)] hover:bg-[var(--bg-panel)] text-left cursor-pointer transition-colors"
                 >
                   <AppIcon exe={ANY_GAME} size={20} />
                   <span className="flex flex-col min-w-0">
@@ -555,7 +556,7 @@ export const PageApps: React.FC<{
                       key={exe}
                       type="button"
                       onClick={() => add(exe)}
-                      className="flex items-center gap-2 px-1 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--bg-panel)] text-left cursor-pointer"
+                      className="flex items-center gap-2 px-1.5 py-1 rounded-[var(--radius-sm)] hover:bg-[var(--bg-panel)] text-left cursor-pointer transition-colors"
                     >
                       <AppIcon exe={exe} size={20} />
                       <span className="text-[12px] text-[var(--text-primary)] truncate">{appName(exe)}</span>

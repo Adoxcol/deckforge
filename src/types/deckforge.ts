@@ -266,7 +266,10 @@ export interface AudioAppState {
   mixedMute: boolean;
 }
 
+export interface BatteryReading { percent: number | null; charging: boolean }
+
 export interface DeckFaceState {
+  batteries?: { mouse: BatteryReading; headset: BatteryReading };
   appAudio?: Record<string, AudioAppState> | null;
   foregroundAudioExe?: string | null;
   mediaPlaying: boolean | null;

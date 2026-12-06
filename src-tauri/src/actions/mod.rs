@@ -770,6 +770,7 @@ pub fn execute_key_action_live(
 
     let outcome = if execute_os_effects {
         match action_id {
+            "battery.mouse" | "battery.headset" => Ok("Battery indicator".into()),
             "media.play_pause" | "media.now_playing" => Ok(run_media_transport(MediaTransport::Toggle)),
             "sys.cpu" | "sys.ram" => send_hotkey_chord("Ctrl+Shift+Esc"),
             "sys.clock" => launch_app_or_url("ms-clock:"),

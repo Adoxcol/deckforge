@@ -24,6 +24,8 @@ pub struct FullBootstrapPayload {
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct DeckFaceState {
+    #[serde(default)]
+    pub batteries: crate::battery::PeripheralBatteries,
     pub media_playing: Option<bool>,
     pub media_title: String,
     pub mic_muted: Option<bool>,

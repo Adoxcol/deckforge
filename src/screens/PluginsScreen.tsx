@@ -421,8 +421,10 @@ export const PluginsScreen: React.FC<PluginsScreenProps> = ({ legacySummary, onI
                   )}
                   <div className="min-w-0 flex-1">
                     <div className="font-bold text-sm truncate">{r.name}</div>
-                    <div className="text-[11px] text-[var(--text-muted)] truncate flex items-center gap-1 tabular-nums">
-                      {r.repo} • <Star size={10} /> {r.stars}
+                    <div className="text-[11px] text-[var(--text-muted)] truncate flex items-center gap-1.5 tabular-nums">
+                      <span className="truncate">{r.repo}</span>
+                      <span aria-hidden>•</span>
+                      <span className="inline-flex items-center gap-1 shrink-0"><Star size={10} className="text-[var(--status-warning)]" /> {r.stars.toLocaleString()}</span>
                     </div>
                   </div>
                 </div>

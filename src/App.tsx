@@ -402,7 +402,7 @@ export const App: React.FC = () => {
         })}
       </nav>
       <div className="flex-1 min-w-0 min-h-0 flex flex-col">
-      <header className="h-12 bg-[var(--bg-sidebar)]/45 border-b border-[var(--border-subtle)] px-4 flex items-center justify-between gap-3 shrink-0">
+      <header className="h-12 bg-[var(--bg-sidebar)]/80 backdrop-blur-sm border-b border-[var(--border-subtle)] px-4 flex items-center justify-between gap-3 shrink-0">
         {(() => {
           const navList = [...NAV_ITEMS, { id: "settings" as NavScreenId, label: "Settings", icon: Settings }];
           const currentNav = navList.find((n) => n.id === activeScreen);
@@ -440,7 +440,8 @@ export const App: React.FC = () => {
             className="h-8 px-2.5 shrink-0 whitespace-nowrap rounded-[var(--radius-sm)] border border-[var(--border-subtle)] bg-[var(--bg-panel)]/70 hover:border-[var(--border-strong)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-elevated)] active:scale-[0.98] text-[12px] font-medium flex items-center gap-1.5 cursor-pointer transition-all"
           >
             <Download size={13} className="shrink-0" />
-            <span>Import from Stream Dock</span>
+            <span className="hidden md:inline">Import from Stream Dock</span>
+            <span className="md:hidden">Import</span>
           </button>
           <span className="w-px h-4 bg-[var(--border-subtle)] mx-0.5" aria-hidden />
           <div className="flex items-center h-8 bg-[var(--bg-panel)]/70 border border-[var(--border-subtle)] rounded-[var(--radius-sm)] p-[3px] gap-0.5">

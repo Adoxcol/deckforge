@@ -185,6 +185,8 @@ pub(crate) fn known_action(binding: &str) -> bool {
             | "sys.cpu"
             | "sys.ram"
             | "sys.clock"
+            | "battery.mouse"
+            | "battery.headset"
             | "media.now_playing"
     )
 }

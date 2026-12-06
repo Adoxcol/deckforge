@@ -463,9 +463,9 @@ export const DeckStage = React.memo(function DeckStage({
                   <div className="absolute inset-0 z-10 grid grid-cols-3 gap-px rounded-xl overflow-hidden bg-[var(--border-subtle)] backdrop-blur-[2px] animate-fade-in">
                     {(
                       [
-                        ["ccw", "Turn left"],
-                        ["push", "Press"],
-                        ["cw", "Turn right"],
+                        ["ccw", "↺ Left"],
+                        ["push", "● Press"],
+                        ["cw", "↻ Right"],
                       ] as Array<[KnobPart, string]>
                     ).map(([part, label]) => (
                       <div
@@ -486,7 +486,7 @@ export const DeckStage = React.memo(function DeckStage({
                           setSurface("encoder");
                           setSurfaceIndex(enc.index);
                         }}
-                        className={`flex items-center justify-center text-[11px] font-medium transition-colors ${
+                        className={`flex items-center justify-center text-[10.5px] font-semibold transition-colors ${
                           dropPart === part ? "bg-[var(--accent-primary)] text-white" : "bg-[var(--bg-elevated)]/95 text-[var(--text-secondary)]"
                         }`}
                       >
@@ -619,6 +619,11 @@ export const DeckStage = React.memo(function DeckStage({
             </select>
             <ChevronDown size={12} aria-hidden className="pointer-events-none absolute right-1.5 text-[var(--text-muted)]" />
           </div>
+          {activeProfile.pages.length > 1 && (
+            <span className="text-[10px] font-mono tabular-nums text-[var(--text-muted)] pr-1.5 select-none" aria-hidden>
+              {selectedPageIdx + 1}/{activeProfile.pages.length}
+            </span>
+          )}
           <button
             type="button"
             disabled={selectedPageIdx >= activeProfile.pages.length - 1}

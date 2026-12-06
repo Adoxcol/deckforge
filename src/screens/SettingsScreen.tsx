@@ -41,7 +41,7 @@ export const SettingsScreen: React.FC<{ profiles: Profile[]; startupProfileId: s
   const selected = sections.find(item => item.id === section)!;
   const startupToggleId = React.useId();
 
-  return <div className="flex-1 min-h-0 grid grid-cols-[228px_minmax(0,1fr)] overflow-hidden animate-screen-in">
+  return <div className="flex-1 min-h-0 grid grid-cols-[200px_minmax(0,1fr)] md:grid-cols-[232px_minmax(0,1fr)] overflow-hidden animate-screen-in">
     <nav aria-label="Settings sections" className="min-h-0 bg-[var(--bg-sidebar)] border-r border-[var(--border-subtle)] p-4 space-y-1.5 overflow-y-auto">
       <p className="px-3 py-1.5 text-[11px] font-semibold tracking-wide text-[var(--text-muted)]">Preferences</p>
       {sections.map(({ id, name, hint, icon: Icon }) => <button type="button" key={id} onClick={() => setSection(id)}
@@ -78,7 +78,7 @@ export const SettingsScreen: React.FC<{ profiles: Profile[]; startupProfileId: s
           </section>
           <section className={card} aria-labelledby="default-profile-heading">
             <h2 id="default-profile-heading" className="text-sm font-semibold text-[var(--text-primary)]">Default profile on launch</h2>
-            <select aria-label="Default profile on launch" className="w-full h-9 rounded-lg border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] bg-[var(--bg-input)] px-3 text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors" value={startupProfileId ?? ""} onChange={async e => {
+            <select aria-label="Default profile on launch" className="df-select w-full h-9 rounded-lg border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] bg-[var(--bg-input)] px-3 text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors" value={startupProfileId ?? ""} onChange={async e => {
               const id = e.target.value || null;
               try { await onStartupProfileChange(id); setStartupProfileError(null); }
               catch (err) { setStartupProfileError(String(err)); }

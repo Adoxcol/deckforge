@@ -73,7 +73,7 @@ const OutputPair: React.FC<{ value: string; options: { value: string; label: str
       <select
         value={current}
         onChange={(event) => set(event.target.value)}
-        className="w-full h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+        className="df-select w-full h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
       >
         <option value="">Not set</option>
         {current && !options.some((o) => o.value === current) && <option value={current}>{current} (not plugged in)</option>}
@@ -182,7 +182,7 @@ export const ActionBinding: React.FC<{
         <select
           value={actionParam}
           onChange={(event) => onChange(actionId, event.target.value)}
-          className="w-full h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
+          className="df-select w-full h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none cursor-pointer transition-colors"
         >
           {!paramOptions.some((option) => option.value === actionParam) && actionParam && (
           <option value={actionParam}>{actionParam}</option>

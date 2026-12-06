@@ -150,7 +150,7 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby="templates-title"
-        className="w-[1040px] max-w-full h-[640px] max-h-full bg-[var(--bg-app)] border border-[var(--border-strong)] rounded-2xl df-modal-surface flex flex-col overflow-hidden animate-pop-in"
+        className="w-[1040px] max-w-full h-[min(660px,88vh)] max-h-full bg-[var(--bg-app)] border border-[var(--border-strong)] rounded-2xl df-modal-surface flex flex-col overflow-hidden animate-pop-in"
       >
         <div className="flex items-center gap-3 px-5 h-14 border-b border-[var(--border-subtle)] shrink-0 bg-[var(--bg-sidebar)]">
           <div className="w-8 h-8 rounded-lg bg-[var(--accent-soft)] border border-[var(--accent-primary)]/30 text-[var(--accent-text)] flex items-center justify-center shrink-0">
@@ -220,7 +220,7 @@ export const PageTemplates: React.FC<PageTemplatesProps> = ({
                       aria-pressed={active}
                       onClick={() => choose(tpl)}
                       onDoubleClick={() => onAdd(instantiateTemplate(tpl, tpl.name))}
-                      className={`relative text-left rounded-xl border p-3 flex flex-col gap-2.5 cursor-pointer active:scale-[0.985] transition-all duration-150 ${
+                      className={`relative text-left rounded-xl border p-3 flex flex-col gap-2.5 cursor-pointer active:scale-[0.985] df-card-surface transition-all duration-150 ${
                         active
                           ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] shadow-[0_0_0_1px_rgba(124,131,247,0.3)]"
                           : "border-[var(--border-subtle)] bg-[var(--bg-sidebar)] hover:border-[var(--border-strong)] hover:-translate-y-[1px] hover:shadow-md"

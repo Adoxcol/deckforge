@@ -1,3 +1,4 @@
+import { batteryLabel } from "../lib/battery";
 import { appAudioLook } from "../lib/appAudio";
 import React from "react";
 import type { DeckFaceState } from "../types/deckforge";
@@ -57,6 +58,8 @@ export function LevelMeter({ percent, accent, muted }: { percent: number; accent
 }
 
 export function liveZoneValue(actionId: string, value: string, face: DeckFaceState | null, param = "") {
+  if (actionId === "battery.mouse") return batteryLabel(face?.batteries?.mouse);
+  if (actionId === "battery.headset") return batteryLabel(face?.batteries?.headset);
   if (actionId.startsWith("audio.app_")) return appAudioLook(param, face).title;
   if (!face) return value;
   if (actionId === "media.play_pause" && face.mediaPlaying != null) {
