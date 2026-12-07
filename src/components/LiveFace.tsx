@@ -1,7 +1,7 @@
 import { batteryLabel } from "../lib/battery";
 import { appAudioLook } from "../lib/appAudio";
 import React from "react";
-import type { DeckFaceState } from "../types/deckforge";
+import type { DeckFaceState, TouchWidgetConfig } from "../types/deckforge";
 
 /** What a key shows while the PC reports a live value (volume, mic, track). */
 export type LiveLook = { title: string; icon: string; level: number | null; muted: boolean };
@@ -57,12 +57,17 @@ export function LevelMeter({ percent, accent, muted }: { percent: number; accent
   );
 }
 
-export function liveZoneValue(actionId: string, value: string, face: DeckFaceState | null, param = "") {
+export function liveZoneValue(actionId: string, value: string, face: DeckFaceState | null, param = "", widget?: TouchWidgetConfig | null) {
+  if (widget) { actionId = widget.source; param = widget.param ?? ""; }
+  if (actionId === "text" || actionId === "image") return value;
+  if (actionId === "sys.cpu") return face?.cpuPercent != null ? `${face.cpuPercent}%` : "Unavailable";
+  if (actionId === "sys.ram") return face?.ramPercent != null ? `${face.ramPercent}%` : "Unavailable";
+  if (actionId === "sys.clock") return face?.clock || "Unavailable";
   if (actionId === "battery.mouse") return batteryLabel(face?.batteries?.mouse);
   if (actionId === "battery.headset") return batteryLabel(face?.batteries?.headset);
   if (actionId.startsWith("audio.app_")) return appAudioLook(param, face).title;
-  if (!face) return value;
-  if (actionId === "media.play_pause" && face.mediaPlaying != null) {
+  if (!face) return widget ? "Unavailable" : value;
+  if ((actionId === "media.play_pause" || actionId === "media.now_playing") && face.mediaPlaying != null) {
     return face.mediaPlaying ? face.mediaTitle || "Playing" : "Paused";
   }
   if (actionId === "audio.mute_mic" && face.micMuted != null) {
@@ -74,5 +79,5 @@ export function liveZoneValue(actionId: string, value: string, face: DeckFaceSta
   ) {
     return face.speakerMuted ? `${face.volumePercent}% muted` : `${face.volumePercent}%`;
   }
-  return value;
+  return widget && actionId !== "text" && actionId !== "image" ? "Unavailable" : value;
 }

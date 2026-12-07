@@ -59,6 +59,8 @@ pub struct KeyConfig {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct TouchZoneConfig {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub widget: Option<TouchWidgetConfig>,
     pub index: u8,
     pub label: String,
     pub value_text: String,
@@ -68,6 +70,28 @@ pub struct TouchZoneConfig {
     pub tap_action_param: String,
     #[serde(default)]
     pub media: Option<ScreenMediaConfig>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct TouchWidgetConfig {
+    pub source: String,
+    #[serde(default)]
+    pub param: String,
+    #[serde(default)]
+    pub style: String,
+}
+
+impl TouchZoneConfig {
+    pub fn display_source(&self) -> &str {
+        self.widget.as_ref().map(|w| w.source.as_str()).unwrap_or(&self.tap_action_id)
+    }
+    pub fn display_param(&self) -> &str {
+        self.widget.as_ref().map(|w| w.param.as_str()).unwrap_or(&self.tap_action_param)
+    }
+    pub fn display_style(&self) -> &str {
+        self.widget.as_ref().map(|w| w.style.as_str()).unwrap_or("card")
+    }
 }
 
 fn is_false(v: &bool) -> bool {
@@ -235,6 +259,7 @@ pub fn default_keys() -> Vec<KeyConfig> {
 pub fn default_touch_zones() -> Vec<TouchZoneConfig> {
     vec![
         TouchZoneConfig {
+            widget: None,
             index: 0,
             label: "SPOTIFY".to_string(),
             value_text: "▶ Play / Pause".to_string(),
@@ -244,6 +269,7 @@ pub fn default_touch_zones() -> Vec<TouchZoneConfig> {
             media: None,
         },
         TouchZoneConfig {
+            widget: None,
             index: 1,
             label: "NEXT PAGE".to_string(),
             value_text: "Next page".to_string(),
@@ -253,6 +279,7 @@ pub fn default_touch_zones() -> Vec<TouchZoneConfig> {
             media: None,
         },
         TouchZoneConfig {
+            widget: None,
             index: 2,
             label: "MIXER".to_string(),
             value_text: "Open Audio".to_string(),
@@ -262,6 +289,7 @@ pub fn default_touch_zones() -> Vec<TouchZoneConfig> {
             media: None,
         },
         TouchZoneConfig {
+            widget: None,
             index: 3,
             label: "MIC MUTE".to_string(),
             value_text: "Toggle Mute".to_string(),
@@ -369,6 +397,7 @@ fn paint_keys(specs: &[KeySpec], accent: &str, bg: &str) -> Vec<KeyConfig> {
 
 fn zone(index: u8, label: &str, value: &str, action: &str, color: &str) -> TouchZoneConfig {
     TouchZoneConfig {
+        widget: None,
         index,
         label: label.to_string(),
         value_text: value.to_string(),

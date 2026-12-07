@@ -792,6 +792,7 @@ mod tests {
 
     fn zone(label: &str) -> ZoneJob {
         ZoneJob {
+            style: "card".into(), level: None,
             label: label.into(),
             value_text: "Live".into(),
             accent: "#22D3EE".into(),

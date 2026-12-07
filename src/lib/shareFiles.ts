@@ -246,7 +246,12 @@ function readKey(raw: Rec, fallbackIndex: number): KeyConfig {
 }
 
 function readZone(raw: Rec, fallbackIndex: number): TouchZoneConfig {
+  const widget = raw.widget && typeof raw.widget === "object" ? raw.widget as Rec : null;
   return {
+    ...(widget && typeof widget.source === "string" ? { widget: {
+      source: str(widget.source), param: str(widget.param),
+      style: oneOf(widget.style, ["card", "minimal", "bar"] as const, "card"),
+    } } : {}),
     index: Math.max(0, Math.floor(num(raw.index, fallbackIndex))),
     label: str(raw.label).slice(0, 40),
     valueText: str(raw.valueText).slice(0, 40),

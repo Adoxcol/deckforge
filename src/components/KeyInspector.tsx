@@ -1,4 +1,6 @@
 import React from "react";
+import { TouchWidgetInspector } from "./TouchWidgetInspector";
+import { independentTouchPatch } from "../lib/touchWidgets";
 import { MediaLibrary } from "./MediaLibrary";
 import { ScreenFace } from "./ScreenFace";
 import { AVAILABLE_ICON_NAMES, DeckIcon } from "./DeckIcon";
@@ -141,8 +143,6 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
     return q ? AVAILABLE_ICON_NAMES.filter((name) => name.toLowerCase().includes(q)) : AVAILABLE_ICON_NAMES;
   }, [iconQuery]);
   const titleId = React.useId();
-  const zoneLabelId = React.useId();
-  const zoneValueId = React.useId();
   const encLabelId = React.useId();
   const paramInputId = React.useId();
   const reactiveLedId = React.useId();
@@ -258,110 +258,81 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
         </div>
         )}
 
-        {surface !== "encoder" && (
+        {surface !== "encoder" && surface !== "zone" && (
           <MediaConfigurator
             title={
               surface === "strip"
                 ? "Strip image"
-                : surface === "zone"
-                ? "Zone image"
                 : "Key screen"
             }
             pixelLabel={
-              surface === "strip" || surface === "zone"
+              surface === "strip"
                 ? `Touch strip ${activeDevice.touchStrip?.pixelWidth ?? 0}×${activeDevice.touchStrip?.pixelHeight ?? 0}px`
                 : `Key ${activeDevice.keys.pixelWidth}×${activeDevice.keys.pixelHeight}px · ${activeDevice.keys.rotation}°`
             }
             config={currentMedia()}
             clip={clipFor(currentMedia())}
             onBrowse={() => {
-              const target: ScreenTarget = surface === "zone" || surface === "strip" ? surface : "key";
+              const target: ScreenTarget = surface === "strip" ? surface : "key";
               const index = target === "key" ? activeKey.index : surfaceIndex;
               setLibrary({ use: clip => assignMedia(target, index, { mediaId: clip.id, fit: "cover", loopPlayback: true, speed: 1 }) });
             }}
             onUpload={() => fileRef.current?.click()}
             onSample={() => {
-              const target: ScreenTarget = surface === "zone" || surface === "strip" ? surface : "key";
+              const target: ScreenTarget = surface === "strip" ? surface : "key";
               const index = target === "key" ? activeKey.index : surfaceIndex;
               void useSampleAnimation(target, index);
             }}
             onChange={patchCurrentMedia}
             onClear={() => {
-              const target: ScreenTarget = surface === "zone" || surface === "strip" ? surface : "key";
+              const target: ScreenTarget = surface === "strip" ? surface : "key";
               const index = target === "key" ? activeKey.index : surfaceIndex;
               assignMedia(target, index, null);
             }}
           />
         )}
 
-        {surface === "zone" && activeZone && (
-          <div className="flex flex-col gap-2.5">
-            <div className="flex flex-col gap-1">
-              <label htmlFor={zoneLabelId} className="text-[11.5px] text-[var(--text-secondary)]">Zone label</label>
-              <input
-                id={zoneLabelId}
-                value={activeZone.label}
-                onChange={(e) => updateSelectedZone(activeZone.index, { label: e.target.value })}
-                className="w-full h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none transition-colors"
-              />
-            </div>
-            <div className="flex flex-col gap-1">
-              <label htmlFor={zoneValueId} className="text-[11.5px] text-[var(--text-secondary)]">Value text</label>
-              <input
-                id={zoneValueId}
-                value={activeZone.valueText}
-                onChange={(e) => updateSelectedZone(activeZone.index, { valueText: e.target.value })}
-                className="w-full h-8 px-2.5 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] focus:border-[var(--accent-primary)] text-xs text-[var(--text-primary)] outline-none transition-colors"
-              />
-            </div>
-            <label className="flex flex-col gap-1 text-[11.5px] text-[var(--text-secondary)]">
-              Battery display
-              <select
-                aria-label="Touchscreen battery display"
-                value={activeZone.tapActionId.startsWith("battery.") ? activeZone.tapActionId : ""}
-                onChange={(event) => {
-                  const source = event.target.value;
-                  updateSelectedZone(activeZone.index, {
-                    tapActionId: source || "none", tapActionParam: "",
-                    label: source === "battery.mouse" ? "LAMZU" : source === "battery.headset" ? "HEADSET" : "ZONE",
-                    valueText: source ? "Unavailable" : "", media: null,
-                  });
-                }}
-                className="h-8 px-2 rounded-md bg-[var(--bg-input)] border border-[var(--border-subtle)] text-[var(--text-primary)]"
-              >
-                <option value="">Off</option>
-                <option value="battery.mouse">LAMZU Maya X battery</option>
-                <option value="battery.headset">Corsair HS80 battery</option>
-              </select>
-            </label>
-            {activeZone.tapActionId.startsWith("battery.") && (
-              <p className="text-[11px] text-[var(--text-secondary)]">Updates every 30 seconds. Tapping has no action. Remove full-strip artwork to show battery indicators on the deck.</p>
-            )}
-            {!activeZone.tapActionId.startsWith("battery.") && <ActionBinding
-              label="Tap"
-              onBrowse={browseActions}
-              actionId={activeZone.tapActionId}
-              actionParam={activeZone.tapActionParam ?? ""}
-              choices={allActionTemplates}
-              recording={hotkeyTarget === "zone"}
-              onRecord={() => setHotkeyTarget("zone")}
-              onChange={(actionId, actionParam) => {
-                const tpl = allActionTemplates.find((item) => item.id === actionId);
-                updateSelectedZone(activeZone.index, {
-                  tapActionId: actionId,
-                  tapActionParam: actionParam,
-                  ...(tpl && actionId !== activeZone.tapActionId
-                    ? { label: tpl.title, valueText: tpl.subtitle, accentColor: tpl.accentColor }
-                    : {}),
-                });
-              }}
-              paramOptions={paramOptionsFor(activeZone.tapActionId)}
-            />}
-            {activeZone.tapActionId.startsWith("obs.") && (
-              <ObsConnection obsSettings={obsSettings} onSave={saveObs} />
-            )}
-          </div>
-        )}
+        {surface === "zone" && activeZone && <TouchWidgetInspector
+          key={activeZone.index}
+          zone={activeZone} face={face}
+          onChange={patch => updateSelectedZone(activeZone.index, patch)}
+          mediaControls={(
+          <MediaConfigurator
+            title="Zone artwork"
+            pixelLabel={`Zone ${(activeDevice.touchStrip?.pixelWidth ?? 800) / (activeDevice.touchStrip?.zones ?? 4)}×${activeDevice.touchStrip?.pixelHeight ?? 100}px`}
+            config={currentMedia()}
+            clip={clipFor(currentMedia())}
+            onBrowse={() => {
+              const target: ScreenTarget = "zone";
+              const index = surfaceIndex;
+              setLibrary({ use: clip => assignMedia(target, index, { mediaId: clip.id, fit: "cover", loopPlayback: true, speed: 1 }) });
+            }}
+            onUpload={() => fileRef.current?.click()}
+            onSample={() => {
+              const target: ScreenTarget = "zone";
+              const index = surfaceIndex;
+              void useSampleAnimation(target, index);
+            }}
+            onChange={patchCurrentMedia}
+            onClear={() => {
+              const target: ScreenTarget = "zone";
+              const index = surfaceIndex;
+              assignMedia(target, index, null);
+            }}
+          />
+          )}
+          tapControls={<>
+            <ActionBinding label="On tap" onBrowse={browseActions}
+              actionId={activeZone.tapActionId.startsWith("battery.") ? "none" : activeZone.tapActionId}
+              actionParam={activeZone.tapActionParam ?? ""} choices={allActionTemplates}
+              recording={hotkeyTarget === "zone"} onRecord={() => setHotkeyTarget("zone")}
+              onChange={(actionId, actionParam) => updateSelectedZone(activeZone.index, {
+                ...independentTouchPatch(activeZone), tapActionId: actionId, tapActionParam: actionParam,
+              })}
+              paramOptions={paramOptionsFor(activeZone.tapActionId)} />
+            {activeZone.tapActionId.startsWith("obs.") && <ObsConnection obsSettings={obsSettings} onSave={saveObs} />}
+          </>}
+        />}
 
         {surface === "strip" && (
           <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">

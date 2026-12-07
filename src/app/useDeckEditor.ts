@@ -1,3 +1,4 @@
+import { independentTouchPatch } from "../lib/touchWidgets";
 import { startPolling } from "../lib/polling";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { deckforgeApi, isTauriRuntime } from "../bridge/tauriBridge";
@@ -449,7 +450,7 @@ export function useDeckEditor() {
             },
           });
         } else if (hotkeyTarget === "zone" && activeZone) {
-          editor.updateSelectedZone(activeZone.index, { tapActionId: "custom.hotkey", tapActionParam: combo });
+          editor.updateSelectedZone(activeZone.index, { ...independentTouchPatch(activeZone), tapActionId: "custom.hotkey", tapActionParam: combo });
         } else if (activeEncoder && (hotkeyTarget === "cw" || hotkeyTarget === "ccw" || hotkeyTarget === "push")) {
           const patch =
             hotkeyTarget === "cw"
@@ -752,7 +753,7 @@ export function useDeckEditor() {
     const act = allActionTemplates.find((a) => a.id === actionId);
     if (!act) return;
     if (target === "zone") {
-      updateSelectedZone(index, zonePatchForAction(act));
+      updateSelectedZone(index, zonePatchForAction(act, activePage?.touchZones.find(z => z.index === index)));
       triggerToast(`${act.title} is on touch zone ${index + 1}`, "info", undoAction);
     } else if (target === "encoder") {
       updateSelectedEncoder(index, encoderPatchForAction(act, part));
@@ -793,7 +794,7 @@ export function useDeckEditor() {
               return {
                 ...pg,
                 touchZones: pg.touchZones.map((zone) =>
-                  zone.index === index ? { ...zone, media: cfg } : zone
+                  zone.index === index ? { ...zone, media: cfg, ...(cfg ? { widget: { source: "image", param: "", style: "card" as const } } : {}) } : zone
                 ),
               };
             }

@@ -1,4 +1,5 @@
 import React from "react";
+import { independentTouchPatch } from "../lib/touchWidgets";
 import { ChevronDown, ChevronUp, Plus, Search, Star, X } from "lucide-react";
 import { actionNeedsParam } from "./ActionBinding";
 import { DeckIcon } from "./DeckIcon";
@@ -63,7 +64,9 @@ export const keyPatchForAction = (act: ActionTemplate): Partial<KeyConfig> => ({
 });
 
 /** What a touch zone takes from an action, for click or drop. */
-export const zonePatchForAction = (act: ActionTemplate): Partial<TouchZoneConfig> => ({
+export const zonePatchForAction = (act: ActionTemplate, zone?: TouchZoneConfig): Partial<TouchZoneConfig> => zone ? ({
+  ...independentTouchPatch(zone), tapActionId: act.id, tapActionParam: actionNeedsParam(act.id) ? act.defaultParam : "",
+}) : ({
   label: act.title,
   valueText: act.subtitle,
   tapActionId: act.id,
@@ -121,7 +124,7 @@ export const ActionDrawer = React.memo(function ActionDrawer({
   );
   const assignAction = (act: ActionTemplate) => {
     if (surface === "zone" && activeZone) {
-      updateSelectedZone(activeZone.index, zonePatchForAction(act));
+      updateSelectedZone(activeZone.index, zonePatchForAction(act, activeZone));
       triggerToast(`Assigned "${act.title}" to zone #${activeZone.index + 1}`, "info");
       return;
     }

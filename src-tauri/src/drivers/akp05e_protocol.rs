@@ -1064,10 +1064,17 @@ pub fn encode_touch_strip_jpeg(
     zones: &[(String, String, String)], // (title, value_text, accent_hex)
     rotation: u16,
 ) -> Vec<u8> {
+    encode_touch_widget_jpeg(width, height, zones, rotation, "card", None)
+}
+
+pub fn encode_touch_widget_jpeg(
+    width: u32, height: u32, zones: &[(String, String, String)], rotation: u16,
+    style: &str, level: Option<u8>,
+) -> Vec<u8> {
     let mut img: RgbImage = ImageBuffer::new(width, height);
     let bg = [13u8, 16u8, 24u8];
-    let card_bg = [20u8, 25u8, 36u8];
-    let card_border = [38u8, 45u8, 64u8];
+    let card_bg = if style == "minimal" { bg } else { [20u8, 25u8, 36u8] };
+    let card_border = if style == "minimal" { bg } else { [38u8, 45u8, 64u8] };
 
     for y in 0..height {
         for x in 0..width {
@@ -1110,6 +1117,18 @@ pub fn encode_touch_strip_jpeg(
                 accent[2].saturating_add(30),
             ]),
         );
+        if style == "bar" {
+            if let Some(level) = level {
+                let left = zx0 + 12;
+                let right = zx1.saturating_sub(12);
+                let filled = left + (right.saturating_sub(left) * level.min(100) as u32 / 100);
+                for y in height.saturating_sub(23)..height.saturating_sub(18) {
+                    for x in left..right {
+                        img.put_pixel(x, y, Rgb(if x < filled { accent } else { [38, 45, 64] }));
+                    }
+                }
+            }
+        }
     }
 
     let oriented = orient_for_panel(img, rotation);

@@ -1,6 +1,9 @@
 import { encoderAudioLook } from "../lib/appAudio";
 import React from "react";
-import { LevelMeter, liveKeyLook, liveZoneValue } from "./LiveFace";
+import { TouchWidgetStudio } from "./TouchWidgetStudio";
+import { TouchWidgetFace } from "./TouchWidgetFace";
+import type { TouchZoneConfig } from "../types/deckforge";
+import { LevelMeter, liveKeyLook } from "./LiveFace";
 import { ScreenFace } from "./ScreenFace";
 import { DeckIcon } from "./DeckIcon";
 import { deckforgeApi } from "../bridge/tauriBridge";
@@ -21,6 +24,7 @@ import {
 } from "../types/deckforge";
 
 interface DeckStageProps {
+  updateSelectedZone: (index: number, patch: Partial<TouchZoneConfig>) => void;
   activeDevice: DeviceDescriptor;
   activeKey: KeyConfig;
   activePage: ProfilePage;
@@ -51,6 +55,7 @@ interface DeckStageProps {
 const KEY_DRAG_TYPE = "application/x-deckforge-key";
 
 export const DeckStage = React.memo(function DeckStage({
+  updateSelectedZone,
   activeDevice,
   activeKey,
   activePage,
@@ -83,6 +88,10 @@ export const DeckStage = React.memo(function DeckStage({
   const [draggingKey, setDraggingKey] = React.useState<number | null>(null);
   const [dropPage, setDropPage] = React.useState<number | null>(null);
   const catalog = useCatalog();
+  if (surface === "zone" && activeDevice.touchStrip) return <TouchWidgetStudio
+    page={activePage} device={activeDevice} selected={surfaceIndex} face={face}
+    onSelect={setSurfaceIndex} onChange={updateSelectedZone} clipFor={clipFor}
+    onBack={() => setSurface("key")} onStrip={() => setSurface("strip")} />;
   return (
     <div
       className="min-h-0 flex-1 flex flex-col items-center px-5 lg:px-8 py-4 overflow-auto df-dot-grid"
@@ -285,7 +294,6 @@ export const DeckStage = React.memo(function DeckStage({
               {activePage.touchZones.slice(0, activeDevice.touchStrip.zones).map((tz) => {
                 const zoneClip = clipFor(tz.media);
                 const zoneSelected = surface === "zone" && surfaceIndex === tz.index;
-                const zoneValue = liveZoneValue(tz.tapActionId, tz.valueText, tz.media ? null : face, tz.tapActionParam);
                 const selectZone = () => {
                   setSurface("zone");
                   setSurfaceIndex(tz.index);
@@ -340,36 +348,7 @@ export const DeckStage = React.memo(function DeckStage({
                         className="absolute inset-0"
                       />
                     ) : (
-                      <div className="min-w-0 flex-1 flex items-center justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-1.5">
-                            <span
-                              aria-hidden
-                              className={`text-[9px] font-mono tabular-nums px-1 py-px rounded leading-none shrink-0 transition-opacity ${
-                                zoneSelected
-                                  ? "bg-[var(--accent-primary)] text-white opacity-95"
-                                  : "bg-black/40 text-[var(--text-muted)] opacity-0 group-hover:opacity-90 group-focus-visible:opacity-90"
-                              }`}
-                            >
-                              Z{tz.index + 1}
-                            </span>
-                            <div className="text-[10.5px] font-semibold text-[var(--text-secondary)] truncate">
-                              {tz.label}
-                            </div>
-                          </div>
-                          <div
-                            className="text-[11px] font-mono font-semibold truncate mt-0.5"
-                            style={{ color: tz.accentColor }}
-                          >
-                            {zoneValue}
-                          </div>
-                        </div>
-                        <span
-                          aria-hidden
-                          className={`w-1 h-6 rounded-full shrink-0 transition-opacity ${zoneSelected ? "opacity-100" : "opacity-70 group-hover:opacity-100"}`}
-                          style={{ backgroundColor: tz.accentColor }}
-                        />
-                      </div>
+                      <TouchWidgetFace zone={tz} face={face} />
                     )}
                   </div>
                 );

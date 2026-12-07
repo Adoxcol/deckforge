@@ -1,5 +1,8 @@
 import React from "react";
 import {
+  Battery,
+  Image,
+  Type,
   ArrowDown,
   ArrowLeft,
   ArrowRight,
@@ -87,6 +90,9 @@ const ICON_MAP: Record<string, React.ComponentType<{ size?: number; className?: 
   ArrowLeft,
   ArrowRight,
   ArrowUp,
+  Battery,
+  Image,
+  Type,
   ArrowDown,
   X,
   Copy,

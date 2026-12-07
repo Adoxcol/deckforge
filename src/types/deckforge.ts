@@ -96,7 +96,14 @@ export interface KeyConfig {
   cornerRadius: number;
 }
 
+export interface TouchWidgetConfig {
+  source: string;
+  param?: string;
+  style: "card" | "minimal" | "bar";
+}
+
 export interface TouchZoneConfig {
+  widget?: TouchWidgetConfig | null;
   index: number;
   label: string;
   valueText: string;

@@ -134,13 +134,16 @@ pub(crate) fn styled_zone_value(zone: &TouchZoneConfig, face: &DeckFaceState) ->
     if zone.media.is_some() {
         return zone.value_text.clone();
     }
-    if zone.tap_action_id.starts_with("audio.app_") {
-        return app_audio_label(&zone.tap_action_param, face);
+    if zone.display_source().starts_with("audio.app_") {
+        return app_audio_label(zone.display_param(), face);
     }
-    match zone.tap_action_id.as_str() {
+    match zone.display_source() {
         "battery.mouse" => face.batteries.mouse.label(),
         "battery.headset" => face.batteries.headset.label(),
-        "media.play_pause" => match face.media_playing {
+        "sys.cpu" => face.cpu_percent.map(|p| format!("{p}%")).unwrap_or_else(|| "Unavailable".into()),
+        "sys.ram" => face.ram_percent.map(|p| format!("{p}%")).unwrap_or_else(|| "Unavailable".into()),
+        "sys.clock" => if face.clock.is_empty() { "Unavailable".into() } else { face.clock.clone() },
+        "media.play_pause" | "media.now_playing" => match face.media_playing {
             Some(true) => {
                 if face.media_title.is_empty() {
                     "Playing".to_string()
@@ -149,12 +152,12 @@ pub(crate) fn styled_zone_value(zone: &TouchZoneConfig, face: &DeckFaceState) ->
                 }
             }
             Some(false) => "Paused".to_string(),
-            None => zone.value_text.clone(),
+            None => if zone.widget.is_some() { "Unavailable".into() } else { zone.value_text.clone() },
         },
         "audio.mute_mic" => match face.mic_muted {
             Some(true) => "Muted".to_string(),
             Some(false) => "Live".to_string(),
-            None => zone.value_text.clone(),
+            None => if zone.widget.is_some() { "Unavailable".into() } else { zone.value_text.clone() },
         },
         "audio.volume_mute" | "audio.volume_up" | "audio.volume_down" => match face.volume_percent {
             Some(percent) => {
@@ -164,9 +167,21 @@ pub(crate) fn styled_zone_value(zone: &TouchZoneConfig, face: &DeckFaceState) ->
                     format!("{percent}%")
                 }
             }
-            None => zone.value_text.clone(),
+            None => if zone.widget.is_some() { "Unavailable".into() } else { zone.value_text.clone() },
         },
         _ => zone.value_text.clone(),
+    }
+}
+
+pub(crate) fn zone_level(zone: &TouchZoneConfig, face: &DeckFaceState) -> Option<u8> {
+    if zone.media.is_some() { return None; }
+    match zone.display_source() {
+        "battery.mouse" => face.batteries.mouse.percent,
+        "battery.headset" => face.batteries.headset.percent,
+        "sys.cpu" => face.cpu_percent,
+        "sys.ram" => face.ram_percent,
+        "audio.volume_mute" | "audio.volume_up" | "audio.volume_down" => face.volume_percent,
+        _ => None,
     }
 }
 
@@ -198,6 +213,8 @@ pub(crate) fn plan_screens(dev: &DeviceDescriptor, page: &ProfilePage, face: &De
         .touch_zones
         .iter()
         .map(|zone| ZoneJob {
+            style: zone.display_style().to_string(),
+            level: zone_level(zone, face),
             label: zone.label.clone(),
             value_text: styled_zone_value(zone, face),
             accent: zone.accent_color.clone(),

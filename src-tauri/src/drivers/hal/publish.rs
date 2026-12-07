@@ -27,6 +27,7 @@ pub fn sync_keys_to_hardware(
         speed: 1.0, loop_playback: false, level: None, art: None,
     }).collect();
     let zones: Vec<_> = touch_zones.iter().map(|(label, value, accent)| ZoneJob {
+        style: "card".into(), level: None,
         label: label.clone(), value_text: value.clone(), accent: accent.clone(),
         media_id: None, fit: "cover".into(), speed: 1.0, loop_playback: false,
     }).collect();
@@ -64,6 +65,8 @@ pub struct ScreenJob {
 
 #[derive(Debug, Clone)]
 pub struct ZoneJob {
+    pub style: String,
+    pub level: Option<u8>,
     pub label: String,
     pub value_text: String,
     pub accent: String,
@@ -601,11 +604,13 @@ fn render_touch_window(
             return Some(frames);
         }
     }
-    let jpeg = encode_touch_strip_jpeg(
+    let jpeg = crate::drivers::akp05e_protocol::encode_touch_widget_jpeg(
         AKP05E_TOUCH_WINDOW_W,
         AKP05E_TOUCH_WINDOW_H,
         &[(zone.label.clone(), zone.value_text.clone(), zone.accent.clone())],
         rotation,
+        &zone.style,
+        zone.level,
     );
     Some(RenderedFrames {
         jpegs: vec![jpeg],

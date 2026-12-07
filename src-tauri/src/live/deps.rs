@@ -4,7 +4,7 @@ pub(crate) use crate::actions::{
 };
 pub(crate) use crate::db::{self, AutoSwitchRule, KeyConfig, KeyGesture, Profile, ProfilePage, TouchZoneConfig};
 pub(crate) use crate::drivers::akp05e_protocol::{
-    encode_procedural_key_jpeg, encode_touch_strip_jpeg, HardwareInputEvent, InputControlKind,
+    encode_procedural_key_jpeg, HardwareInputEvent, InputControlKind,
 };
 pub(crate) use crate::commands;
 pub(crate) use crate::drivers::{

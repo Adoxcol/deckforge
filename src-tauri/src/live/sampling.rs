@@ -15,13 +15,13 @@ pub(crate) fn sample_face(shared: &SharedState) -> bool {
 fn sampling_needs(profiles: &[db::Profile], applied: Option<&ProfilePage>) -> (bool, bool, FaceNeeds) {
     let uses_apps = |page: &ProfilePage| {
         page.keys.iter().any(|k| k.action_id.starts_with("audio.app_"))
-            || page.touch_zones.iter().any(|z| z.tap_action_id.starts_with("audio.app_"))
+            || page.touch_zones.iter().any(|z| z.display_source().starts_with("audio.app_"))
             || page.encoders.iter().any(|e| [&e.cw_action, &e.ccw_action, &e.push_action].iter().any(|a| a.starts_with("audio.app_")))
     };
     let uses_foreground = |page: &ProfilePage| {
         let is_target = |action: &str, param: &str| action.starts_with("audio.app_") && param.trim().eq_ignore_ascii_case(actions::app_audio::FOREGROUND_TARGET);
         page.keys.iter().any(|k| is_target(&k.action_id, &k.action_param))
-            || page.touch_zones.iter().any(|z| is_target(&z.tap_action_id, &z.tap_action_param))
+            || page.touch_zones.iter().any(|z| is_target(z.display_source(), z.display_param()))
             || page.encoders.iter().any(|e| is_target(&e.cw_action, &e.cw_param) || is_target(&e.ccw_action, &e.ccw_param) || is_target(&e.push_action, &e.push_param))
     };
     // After apply, only the page on the deck needs live OS reads. Before apply,
@@ -111,7 +111,7 @@ pub(crate) fn page_face_needs(page: &ProfilePage) -> FaceNeeds {
         note_face_action(&mut needs, &key.action_id);
     }
     for zone in &page.touch_zones {
-        note_face_action(&mut needs, &zone.tap_action_id);
+        note_face_action(&mut needs, zone.display_source());
     }
     for encoder in &page.encoders {
         note_face_action(&mut needs, &encoder.cw_action);
@@ -364,14 +364,16 @@ fn render_face_frames(dev: &DeviceDescriptor, page: &ProfilePage, face: &DeckFac
                 continue;
             }
             let value = styled_zone_value(zone, face);
-            if value == zone.value_text && !zone.tap_action_id.starts_with("battery.") {
+            if value == zone.value_text && zone.widget.is_none() && !zone.display_source().starts_with("battery.") {
                 continue;
             }
-            let jpeg = encode_touch_strip_jpeg(
+            let jpeg = crate::drivers::akp05e_protocol::encode_touch_widget_jpeg(
                 AKP05E_TOUCH_WINDOW_W,
                 AKP05E_TOUCH_WINDOW_H,
                 &[(zone.label.clone(), value.clone(), zone.accent_color.clone())],
                 dev.keys.rotation,
+                zone.display_style(),
+                zone_level(zone, face),
             );
             let slot = format!("touch-zone-{}", zone.index);
             bursts.push(RenderedFaceFrame {
@@ -381,4 +383,30 @@ fn render_face_frames(dev: &DeviceDescriptor, page: &ProfilePage, face: &DeckFac
         }
     }
     bursts
+}
+
+#[cfg(test)]
+mod widget_render_tests {
+    use super::*;
+    #[test]
+    fn explicit_widget_redraws_when_reading_returns_to_fallback() {
+        let dev = builtin_device_catalog().into_iter().find(|d| device_uses_akp05e_face(d)).unwrap();
+        let mut page = db::default_profiles()[0].pages[0].clone();
+        page.keys.clear();
+        page.touch_zones.truncate(1);
+        let zone = &mut page.touch_zones[0];
+        zone.widget = Some(db::TouchWidgetConfig { source: "battery.mouse".into(), param: String::new(), style: "bar".into() });
+        zone.value_text = "Unavailable".into();
+        zone.tap_action_id = "none".into();
+        let mut face = DeckFaceState::default();
+        face.batteries.mouse.percent = Some(73);
+        let ready = render_face_frames(&dev, &page, &face);
+        let missing = render_face_frames(&dev, &page, &DeckFaceState::default());
+        assert_eq!(ready.len(), 1);
+        assert_eq!(missing.len(), 1, "the fallback must erase the previous percentage");
+        assert_ne!(ready[0].jpeg, missing[0].jpeg);
+        let (_, jobs, _) = plan_screens(&dev, &page, &face);
+        assert_eq!(jobs[0].style, "bar");
+        assert_eq!(jobs[0].level, Some(73));
+    }
 }

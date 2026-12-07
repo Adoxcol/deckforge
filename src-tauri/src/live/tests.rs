@@ -985,3 +985,35 @@ fn battery_touch_zones_render_live_and_unavailable() {
     assert!(crate::live::sampling::page_face_needs(&page).batteries);
     assert!(known_action("battery.mouse") && known_action("battery.headset"));
 }
+
+#[test]
+fn widget_content_survives_tap_changes_and_serialization() {
+    let mut page = crate::db::default_profiles()[0].pages[0].clone();
+    let zone = &mut page.touch_zones[0];
+    zone.widget = Some(crate::db::TouchWidgetConfig { source: "battery.headset".into(), param: String::new(), style: "bar".into() });
+    zone.tap_action_id = "sys.hotkey".into();
+    zone.tap_action_param = "Ctrl+C".into();
+    let mut face = crate::DeckFaceState::default();
+    face.batteries.headset = crate::battery::BatteryReading { percent: Some(97), charging: true };
+    assert_eq!(styled_zone_value(zone, &face), "97% charging");
+    assert_eq!(appearance::zone_level(zone, &face), Some(97));
+    assert_eq!(styled_zone_value(zone, &crate::DeckFaceState::default()), "Unavailable");
+    let restored: crate::db::ProfilePage = serde_json::from_str(&serde_json::to_string(&page).unwrap()).unwrap();
+    assert_eq!(restored.touch_zones[0].display_source(), "battery.headset");
+    assert_eq!(restored.touch_zones[0].display_style(), "bar");
+    assert_eq!(restored.touch_zones[0].tap_action_param, "Ctrl+C");
+    assert!(sampling::page_face_needs(&restored).batteries);
+    let mut stats_page = restored;
+    stats_page.touch_zones[0].widget.as_mut().unwrap().source = "sys.cpu".into();
+    assert!(sampling::page_face_needs(&stats_page).stats);
+    face.cpu_percent = Some(24);
+    assert_eq!(styled_zone_value(&stats_page.touch_zones[0], &face), "24%");
+}
+
+#[test]
+fn old_touch_zone_without_widget_still_follows_its_action() {
+    let zone: crate::db::TouchZoneConfig = serde_json::from_str(r##"{"index":0,"label":"VOL","valueText":"Volume","tapActionId":"audio.volume_mute","accentColor":"#35C98B"}"##).unwrap();
+    assert!(zone.widget.is_none());
+    let face = crate::DeckFaceState { volume_percent: Some(64), ..Default::default() };
+    assert_eq!(styled_zone_value(&zone, &face), "64%");
+}
