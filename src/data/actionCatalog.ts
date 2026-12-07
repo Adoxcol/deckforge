@@ -14,6 +14,9 @@ export interface ActionTemplate {
 }
 
 const CORE_ACTIONS: ActionTemplate[] = [
+  { id: "audio.scene", title: "Audio Scene", subtitle: "SCENE", category: "Media", iconName: "Sliders", actionLabel: "Apply audio scene", defaultParam: '{"name":"Meeting","apps":[]}', accentColor: "#35C98B", bgColor: "#112822", description: "Set several app volumes and mute states together" },
+  { id: "timer.toggle", title: "Countdown / Pomodoro", subtitle: "TIMER", category: "System", iconName: "Clock", actionLabel: "Start / pause timer", defaultParam: '{"id":"Focus","seconds":1500,"breakSeconds":300}', accentColor: "#F4B860", bgColor: "#2A2215", description: "Live countdown. Press to start or pause; hold to reset. Optional Pomodoro breaks." },
+  { id: "timer.reset", title: "Reset Timer", subtitle: "RESET", category: "System", iconName: "Clock", actionLabel: "Reset timer", defaultParam: '{"id":"Focus","seconds":1500,"breakSeconds":300}', accentColor: "#F4B860", bgColor: "#2A2215", description: "Reset a named countdown to its focus duration" },
   {
     id: "custom.hotkey",
     title: "Custom Hotkey",

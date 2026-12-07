@@ -32,7 +32,7 @@ pub(crate) fn key_gesture_bindings(guard: &ManagedAppState, index: u8) -> Gestur
     };
     GestureBindings {
         has_double: key.double_press.as_ref().is_some_and(KeyGesture::is_set),
-        has_hold: key.hold.as_ref().is_some_and(KeyGesture::is_set),
+        has_hold: key.hold.as_ref().is_some_and(KeyGesture::is_set) || key.action_id == "timer.toggle",
     }
 }
 
@@ -52,6 +52,9 @@ pub(crate) fn action_for_key_gesture(guard: &ManagedAppState, device_id: &str, i
         GestureKind::Double => {
             let gesture = key.double_press.as_ref().filter(|gesture| gesture.is_set())?;
             (gesture.action_id.clone(), gesture.action_label.clone(), gesture.action_param.clone(), format!("Key #{} ({}) double-press", index + 1, key.title))
+        }
+        GestureKind::Hold if key.action_id == "timer.toggle" && !key.hold.as_ref().is_some_and(KeyGesture::is_set) => {
+            ("timer.reset".into(), "Reset timer".into(), key.action_param.clone(), "Hold to reset timer".into())
         }
         GestureKind::Hold => {
             let gesture = key.hold.as_ref().filter(|gesture| gesture.is_set())?;
@@ -136,7 +139,7 @@ pub(crate) fn known_action(binding: &str) -> bool {
     // travels in the action parameter, so every preset shares one executor arm.
     binding.starts_with("hotkey.") || matches!(
         binding,
-        "media.play_pause"
+        "audio.scene" | "timer.toggle" | "timer.reset" | "media.play_pause"
             | "media.next"
             | "media.prev"
             | "media.stop"
@@ -216,7 +219,7 @@ pub(crate) fn binding_action(binding: &str, param: &str, label: &str, note: Stri
 pub(crate) fn face_changes(action_id: &str) -> bool {
     action_id.starts_with("audio.app_") || matches!(
         action_id,
-        "media.play_pause"
+        "audio.scene" | "timer.toggle" | "timer.reset" | "media.play_pause"
             | "media.now_playing"
             | "media.next"
             | "media.prev"

@@ -44,6 +44,7 @@ use tauri::{Emitter, State, Manager};
 mod commands;
 mod discovery;
 mod backup;
+mod countdown;
 mod draft;
 mod gestures;
 mod live;
@@ -145,6 +146,9 @@ pub fn run() {
             resend_layout,
             save_export_file,
             backup::export_profiles_backup,
+            backup::restore_backup_settings,
+            backup::list_backup_history,
+            backup::read_backup_history,
             backup::restore_profiles_backup,
             backup::export_profile_pack,
             backup::restore_profile_pack,

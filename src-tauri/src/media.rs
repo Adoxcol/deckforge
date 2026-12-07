@@ -129,6 +129,23 @@ impl MediaStore {
         self.clips.extend(other.clips);
     }
 
+    pub(crate) fn stored_ids(&self) -> Result<std::collections::BTreeSet<String>, String> {
+        let entries = match fs::read_dir(&self.directory) {
+            Ok(entries) => entries,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Default::default()),
+            Err(e) => return Err(e.to_string()),
+        };
+        let mut ids = std::collections::BTreeSet::new();
+        for entry in entries {
+            let path = entry.map_err(|e| e.to_string())?.path();
+            if path.extension().and_then(|e| e.to_str()) == Some("json") {
+                let id = path.file_stem().and_then(|n| n.to_str()).ok_or("Invalid media filename")?;
+                ids.insert(id.to_string());
+            }
+        }
+        Ok(ids)
+    }
+
     pub fn backup(&self, ids: &std::collections::BTreeSet<String>) -> Result<Vec<MediaBackup>, String> {
         if ids.len() > 256 { return Err("Backup has too many media assets (maximum 256)".into()); }
         let mut total = 0;

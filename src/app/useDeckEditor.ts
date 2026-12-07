@@ -1,3 +1,4 @@
+import { captureBackupPreferences, remapBackupPreferences } from "../lib/backupPreferences";
 import { independentTouchPatch } from "../lib/touchWidgets";
 import { startPolling } from "../lib/polling";
 import React, { useEffect, useMemo, useRef, useState } from "react";
@@ -1271,8 +1272,15 @@ export function useDeckEditor() {
     triggerToast(`Created ${newProf.name}.${apps}${skipped}`, "success");
   };
 
-  const handleBackup = () => deckforgeApi.exportProfilesBackup(latestProfiles.current, latestMacros.current);
-  const handleRestoreBackup = async (contents: string) => {
+  const handleBackup = async () => {
+    const saved = await Promise.all(Object.values(saveQueues).map(queue => queue.flush()));
+    if (saved.some(ok => !ok)) throw new Error("Finish pending settings saves before creating a backup.");
+    return deckforgeApi.exportProfilesBackup(latestProfiles.current, latestMacros.current, autoSwitchRules, captureBackupPreferences());
+  };
+  const handleRestoreBackup = async (contents: string, includeSettings = true) => {
+    const status = await deckforgeApi.gameModeStatus();
+    if (includeSettings && (status.active || status.busy)) throw new Error("Turn off Game Mode before restoring settings.");
+    await handleBackup(); // A recoverable copy of the current editor and settings precedes every restore.
     const restored = await deckforgeApi.restoreProfilesBackup(contents);
     const current = latestProfiles.current;
     const placed = placeBackup(restored.profiles, restored.macros, current, latestMacros.current);
@@ -1286,6 +1294,33 @@ export function useDeckEditor() {
     if (placed.macros.length) persistMacros([...latestMacros.current, ...placed.macros]);
     setSelectedProfileId(placed.profiles[0].id);
     setSelectedPageIdx(0); setSelectedKeyIdx(0);
+    // Save dependencies before enabling rules or changing the startup destination.
+    if (!await saveQueues.Macros.flush()) throw new Error("Profiles are staged, but macros could not be saved. Retry their save before using the restored profiles.");
+    await saveEditorProfiles([...current, ...placed.profiles]);
+    const rules = (restored.appRules ?? []).map(rule => ({ ...rule, id: `rule-${crypto.randomUUID()}`, targetProfileId: placed.profileMap.get(rule.targetProfileId) ?? rule.targetProfileId }));
+    if (includeSettings && restored.settings) {
+      const settings = { ...restored.settings,
+        startupProfileId: restored.settings.startupProfileId ? placed.profileMap.get(restored.settings.startupProfileId) ?? null : null,
+        ui: remapBackupPreferences(restored.settings.ui, restored.mediaIds ?? {},
+          Object.fromEntries(restored.profiles.flatMap(p => [[p.name, placed.profileMap.get(p.id)!], [p.id, placed.profileMap.get(p.id)!]])),
+          Object.fromEntries(restored.macros.flatMap(m => [[m.name, placed.macroMap.get(m.id)!], [m.id, placed.macroMap.get(m.id)!]]))),
+      };
+      try {
+        await deckforgeApi.restoreBackupSettings(settings);
+        setObsSettings(settings.obs);
+        setStartupProfileId(settings.startupProfileId);
+        await deckforgeApi.saveAutoSwitchRules(rules);
+        setAutoSwitchRules(rules);
+        for (const [key, value] of Object.entries(settings.ui)) localStorage.setItem(key, value);
+        window.dispatchEvent(new Event("deckforge-settings-restored"));
+      } catch (error) {
+        throw new Error(`Profiles and macros were restored, but some settings could not be restored: ${errorText(error)}. Your previous setup is in Backup history.`);
+      }
+    } else if (rules.length) {
+      const combined = [...autoSwitchRules, ...rules.map(rule => ({ ...rule, enabled: false }))];
+      await deckforgeApi.saveAutoSwitchRules(combined);
+      setAutoSwitchRules(combined);
+    }
     return placed.profiles.length;
   };
 

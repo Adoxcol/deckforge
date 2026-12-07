@@ -579,7 +579,7 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                     iconName: tpl.iconName,
                     accentColor: tpl.accentColor,
                     bgColor: tpl.bgColor,
-                    subtitle: actionNeedsParam(actionId) && !actionId.startsWith("hotkey.") ? actionParam : tpl.subtitle,
+                    subtitle: actionNeedsParam(actionId) && !actionId.startsWith("hotkey.") && !actionId.startsWith("timer.") && actionId !== "audio.scene" ? actionParam : tpl.subtitle,
                   }
                 : {}),
             });

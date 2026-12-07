@@ -52,3 +52,39 @@ test("portable profile macros switch to the newly imported profile", () => {
   assert.notEqual(collision.macros[1].id, macro.id);
   assert.equal(collision.profile.pages[0].keys[0].actionParam, collision.macros[1].id);
 });
+
+
+test("complete backup placement exposes profile mapping for app rules and startup", () => {
+  const placed = placeBackup(profiles, macros, profiles, macros);
+  assert.equal(placed.profileMap.get("a"), placed.profiles[0].id);
+  assert.equal(placed.profileMap.get("b"), placed.profiles[1].id);
+  assert.notEqual(placed.profileMap.get("a"), "a");
+});
+
+const prefsSource = await readFile(new URL("../src/lib/backupPreferences.ts", import.meta.url), "utf8");
+const prefsJs = ts.transpileModule(prefsSource, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
+const { remapBackupPreferences } = await import(`data:text/javascript;base64,${Buffer.from(prefsJs).toString("base64")}`);
+test("restored favorites and templates refer to newly imported media without rewriting titles", () => {
+  const original = {
+    "deckforge-media-library-v1": JSON.stringify({ favorites: ["old", "other"], recent: ["old"] }),
+    "deckforge.pageTemplates.v1": JSON.stringify([{ name: "old", page: { keys: [{ media: { mediaId: "old" } }], stripMedia: { mediaId: "old" } } }]),
+    "unrelated": "keep out",
+  };
+  const restored = remapBackupPreferences(original, { old: "new" });
+  assert.deepEqual(JSON.parse(restored["deckforge-media-library-v1"]), { favorites: ["new", "other"], recent: ["new"] });
+  const template = JSON.parse(restored["deckforge.pageTemplates.v1"])[0];
+  assert.equal(template.name, "old");
+  assert.equal(template.page.keys[0].media.mediaId, "new");
+  assert.equal(template.page.stripMedia.mediaId, "new");
+  assert.equal(restored.unrelated, undefined);
+  assert.equal(JSON.parse(original["deckforge-media-library-v1"]).favorites[0], "old");
+});
+
+test("custom templates preserve restored profile and macro destinations on every control", () => {
+  const page = { keys: [{ actionId: "profile.switch", actionParam: "work", hold: { actionId: "macro.run", actionParam: "My macro" } }], encoders: [{ pushAction: "macro.run", pushParam: "m" }] };
+  const output = remapBackupPreferences({ "deckforge.pageTemplates.v1": JSON.stringify([{ page }]) }, {}, { work: "new-work" }, { m: "new-m", "My macro": "new-m" });
+  const restored = JSON.parse(output["deckforge.pageTemplates.v1"])[0].page;
+  assert.equal(restored.keys[0].actionParam, "new-work");
+  assert.equal(restored.keys[0].hold.actionParam, "new-m");
+  assert.equal(restored.encoders[0].pushParam, "new-m");
+});

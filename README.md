@@ -51,3 +51,24 @@ Select a key, touch zone, or strip and choose **Browse media library**. The libr
 Upload a local image/GIF or paste a direct HTTPS media URL (up to 8 MB). Link imports run in the desktop app, use bounded downloads, and validate the actual image before saving. Imported media is saved locally for offline reuse. Favorites and recent selections stay in this installation's local browser storage; they are not included in profile backups. The **Find GIFs** tab searches Wikimedia Commons; open a result's file page to check its license before sharing it. Choosing **Use on screen** imports the original through the same media validator and saves it for offline use.
 
 The procedural starter artwork in `src/lib/starterMedia.ts` is dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). This dedication applies to the artwork; the application's code retains its repository license.
+
+
+## Audio scenes
+
+Choose **Audio Scene** in the Media actions. Name the scene, add executable names and set each app's volume and mute state, or use **Capture current mix** to replace the list with active audio sessions. Capture uses an app's highest session volume; it marks the app muted only when all its sessions are muted. Scenes are stored in the key binding, so profile exports and backups include them.
+
+Press the assigned key to apply the scene to all sessions for those apps. Every app must have an audio session: if one is missing, no changes are made. A session that disappears or rejects a write during execution can leave a partial result; the action reports the failure and can be retried. Scenes do not launch apps or change the default audio output.
+
+## Countdown and Pomodoro keys
+
+Choose **Countdown / Pomodoro** in System actions. Set a timer name, focus duration and optional break duration (zero for a plain countdown). Keys with the same name share progress across pages; configure matching durations. Press to start, pause or resume, and hold to reset. An explicitly assigned hold action overrides the default reset. **Reset Timer** can also control the named timer from another key.
+
+Remaining time appears on the key and in the editor. At completion it shows **Done!** and waits for a press to start the break or next focus round. It does not play an alarm. Timers continue with the editor hidden and reset when DeckForge exits. Configuration, not running progress, is included in exports.
+
+## Complete backups and history
+
+**Settings > Data & backups** exports version 2 backups with all editor profiles (including unsaved edits), macros, app-switch rules, Game Modes, OBS connection settings, startup preferences, custom page templates, and the entire local media library, including unused items, favorites and recents. Backups include the OBS password; keep them private. Existing version 1 backups and portable profile packs remain readable.
+
+Restore adds and saves profile and macro copies, preserving references between them. The optional settings restore replaces app rules and preferences and resumes their enabled automation; without it, imported rules are disabled for review. A complete snapshot of the current setup is saved before each restore. **Backup history** retains the five newest snapshots; separately exported files remain in Documents/DeckForge Exports. Restore failures report whether profiles or settings were already restored, and the pre-restore snapshot remains available.
+
+Limits remain 256 media items, 64 MB of encoded media and 96 MB per backup file. Installed plugin programs, external sound/script files and running timer progress are not bundled. A restore does not remove existing profiles, so repeated restores create additional copies.

@@ -29,6 +29,8 @@ import type {
   ProfilePage,
   WorkspaceStatus,
   RestoredBackup,
+  BackupSettings,
+  BackupHistoryEntry,
   RecoveryDraft,
   DraftSnapshot,
   PluginView,
@@ -695,10 +697,15 @@ export const deckforgeApi = {
     }
   },
 
-  async exportProfilesBackup(profiles: Profile[], macros: MacroSequence[]): Promise<string> {
+  async exportProfilesBackup(profiles: Profile[], macros: MacroSequence[], appRules: AutoSwitchRule[], ui: Record<string, string>): Promise<string> {
     if (!isTauriRuntime()) throw new Error("Media backups require the desktop app.");
-    return invoke<string>("export_profiles_backup", { profiles, macros });
+    return invoke<string>("export_profiles_backup", { profiles, macros, appRules, ui });
   },
+  async listBackupHistory(): Promise<BackupHistoryEntry[]> {
+    return isTauriRuntime() ? invoke("list_backup_history") : [];
+  },
+  async readBackupHistory(id: string): Promise<string> { return invoke("read_backup_history", { id }); },
+  async restoreBackupSettings(settings: BackupSettings): Promise<void> { return invoke("restore_backup_settings", { settings }); },
   async restoreProfilesBackup(contents: string): Promise<RestoredBackup> {
     if (!isTauriRuntime()) throw new Error("Media backups require the desktop app.");
     return invoke<RestoredBackup>("restore_profiles_backup", { contents });

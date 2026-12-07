@@ -79,6 +79,11 @@ pub(crate) fn styled_key(key: &KeyConfig, face: &DeckFaceState) -> (String, Stri
         return (title.unwrap_or_else(|| key.title.clone()), key.icon_name.clone());
     }
     match key.action_id.as_str() {
+        "timer.toggle" | "timer.reset" => {
+            let timer = crate::countdown::parse(&key.action_param).ok().and_then(|c| face.timers.get(&c.id));
+            let icon = match timer { Some(t) if t.phase == "Done" => "Check", Some(t) if !t.running => "Pause", _ => "Clock" };
+            (crate::countdown::label(&key.action_param, &face.timers), icon.into())
+        },
         "sys.cpu" => match face.cpu_percent {
             Some(p) => (format!("CPU {p}%"), key.icon_name.clone()),
             None => (key.title.clone(), key.icon_name.clone()),
