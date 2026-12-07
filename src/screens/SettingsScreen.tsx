@@ -17,7 +17,7 @@ type Section = typeof sections[number]["id"];
 const card = "rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-panel)] p-5 space-y-3 df-card-surface";
 const action = "inline-flex items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-sidebar)] px-3 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] active:scale-[0.98] cursor-pointer transition-all";
 
-export const SettingsScreen: React.FC<{ profiles: Profile[]; startupProfileId: string | null; onStartupProfileChange: (id: string | null) => Promise<void>; onNavigate: (screen: NavScreenId) => void; onOpenGuide: () => void; onBackup: () => Promise<string>; onRestore: (contents: string) => Promise<number> }> = ({ profiles, startupProfileId, onStartupProfileChange, onNavigate, onOpenGuide, onBackup, onRestore }) => {
+export const SettingsScreen: React.FC<{ profiles: Profile[]; startupProfileId: string | null; onStartupProfileChange: (id: string | null) => Promise<void>; onNavigate: (screen: NavScreenId) => void; onOpenGuide: () => void; onBackup: () => Promise<string>; onRestore: (contents: string, includeSettings: boolean) => Promise<number> }> = ({ profiles, startupProfileId, onStartupProfileChange, onNavigate, onOpenGuide, onBackup, onRestore }) => {
   const [section, setSection] = useState<Section>("general");
   const [launchAtLogin, setLaunchAtLogin] = useState(false);
   const [startupProfileError, setStartupProfileError] = useState<string | null>(null);
@@ -26,10 +26,12 @@ export const SettingsScreen: React.FC<{ profiles: Profile[]; startupProfileId: s
   const desktop = isTauriRuntime();
   useEffect(() => {
     let alive = true;
-    deckforgeApi.getLaunchAtLogin().then(value => { if (alive) setLaunchAtLogin(value); })
+    const refresh = () => { void deckforgeApi.getLaunchAtLogin().then(value => { if (alive) setLaunchAtLogin(value); })
       .catch(error => { if (alive) setError(String(error)); })
-      .finally(() => { if (alive) setLoading(false); });
-    return () => { alive = false; };
+      .finally(() => { if (alive) setLoading(false); }); };
+    refresh();
+    window.addEventListener("deckforge-settings-restored", refresh);
+    return () => { alive = false; window.removeEventListener("deckforge-settings-restored", refresh); };
   }, []);
   const toggleStartup = async () => {
     setLoading(true); setError(null);

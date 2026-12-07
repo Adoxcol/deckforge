@@ -276,6 +276,7 @@ export interface AudioAppState {
 export interface BatteryReading { percent: number | null; charging: boolean }
 
 export interface DeckFaceState {
+  timers?: Record<string, { label: string; running: boolean; remaining: number; phase: string }>;
   batteries?: { mouse: BatteryReading; headset: BatteryReading };
   appAudio?: Record<string, AudioAppState> | null;
   foregroundAudioExe?: string | null;
@@ -590,11 +591,21 @@ export interface WorkspaceStatus {
   } | null;
 }
 
+export interface BackupSettings {
+  obs: ObsSettings;
+  gameMode: GameModeConfig;
+  startupProfileId: string | null;
+  launchAtLogin: boolean;
+  ui: Record<string, string>;
+}
+export interface BackupHistoryEntry { id: string; createdAtMs: number; bytes: number }
 export interface RestoredBackup {
   profiles: Profile[];
   macros: MacroSequence[];
   mediaLibrary: MediaPreview[];
   appRules?: AutoSwitchRule[];
+  settings?: BackupSettings | null;
+  mediaIds?: Record<string, string>;
 }
 
 export interface CommonsGif {

@@ -45,6 +45,31 @@ mod live_tests {
     }
 
     #[test]
+    fn timer_hold_resets_without_overriding_an_explicit_hold_binding() {
+        let shared = test_state();
+        {
+            let mut guard = shared.lock_safe();
+            let key = &mut guard.profiles[0].pages[0].keys[0];
+            key.action_id = "timer.toggle".into();
+            key.action_param = r#"{"id":"Test timer","seconds":60,"breakSeconds":0}"#.into();
+        }
+        let prepared = prepare_first(&shared);
+        transmit_layout(&shared, prepared, |_, _| Ok(())).unwrap();
+        let mut guard = shared.lock_safe();
+        assert!(super::routing::key_gesture_bindings(&guard, 0).has_hold);
+        let held = super::routing::action_for_key_gesture(&guard, "device", 0, crate::gestures::GestureKind::Hold).unwrap();
+        assert_eq!(held.action_id, "timer.reset");
+        let key = &mut guard.applied_layout.as_mut().unwrap().page.keys[0];
+        key.hold = Some(db::KeyGesture { action_id: "custom.hotkey".into(), action_label: "Copy".into(), action_param: "Ctrl+C".into() });
+        assert_eq!(super::routing::action_for_key_gesture(&guard, "device", 0, crate::gestures::GestureKind::Hold).unwrap().action_id, "custom.hotkey");
+        let key = &guard.applied_layout.as_ref().unwrap().page.keys[0];
+        let mut face = DeckFaceState::default();
+        face.timers.insert("Test timer".into(), crate::countdown::Face { label: "Timer 00:42".into(), running: true, remaining: 42, phase: "Timer".into() });
+        assert_eq!(styled_key(key, &face).0, "Timer 00:42");
+        assert!(known_action("timer.toggle") && known_action("timer.reset") && known_action("audio.scene"));
+    }
+
+    #[test]
     fn reactive_knob_led_turns_red_when_muted() {
         let mut page = db::default_profiles().remove(0).pages.remove(0);
         page.encoders[0].led_reactive = true;

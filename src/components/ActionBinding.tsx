@@ -1,5 +1,6 @@
 import { Radio } from "lucide-react";
 import { AppAudioTarget } from "./AppAudioTarget";
+import { AudioSceneEditor, TimerEditor } from "./SceneTimerEditor";
 import React from "react";
 import type { ObsSettings } from "../types/deckforge";
 import { ActionPicker } from "./ActionPicker";
@@ -32,6 +33,7 @@ export function actionNeedsParam(id: string): boolean {
     id === "macro.run" ||
     id.startsWith("audio.app_") ||
     id === "audio.cycle_output" ||
+    id === "audio.scene" || id.startsWith("timer.") ||
     id === "audio.play_sound"
   );
 }
@@ -172,7 +174,11 @@ export const ActionBinding: React.FC<{
             ? actionParam : actionNeedsParam(next) ? choice?.defaultParam ?? "" : "");
         }}
       />
-      {actionId.startsWith("audio.app_") ? (
+      {actionId === "audio.scene" ? (
+        <AudioSceneEditor value={actionParam} onChange={next => onChange(actionId, next)} />
+      ) : actionId.startsWith("timer.") ? (
+        <TimerEditor value={actionParam} onChange={next => onChange(actionId, next)} />
+      ) : actionId.startsWith("audio.app_") ? (
         <AppAudioTarget value={actionParam} onChange={next => onChange(actionId, next)} />
       ) : actionId === "audio.cycle_output" ? (
         <OutputPair value={actionParam} options={paramOptions ?? []} onChange={(next) => onChange(actionId, next)} />

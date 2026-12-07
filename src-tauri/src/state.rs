@@ -25,6 +25,8 @@ pub struct FullBootstrapPayload {
 #[serde(rename_all = "camelCase")]
 pub struct DeckFaceState {
     #[serde(default)]
+    pub timers: std::collections::BTreeMap<String, crate::countdown::Face>,
+    #[serde(default)]
     pub batteries: crate::battery::PeripheralBatteries,
     pub media_playing: Option<bool>,
     pub media_title: String,

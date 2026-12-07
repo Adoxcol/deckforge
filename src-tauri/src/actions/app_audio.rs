@@ -41,6 +41,61 @@ fn resolve_target(raw: &str, foreground: Option<&str>) -> Result<String, String>
 fn adjusted(volume: f32, up: bool) -> f32 { (volume + if up { 0.02 } else { -0.02 }).clamp(0.0, 1.0) }
 fn mute_target(muted: impl Iterator<Item = bool>) -> bool { !muted.fold(true, |all, value| all && value) }
 
+#[derive(Debug, serde::Deserialize)]
+pub struct Scene { pub name: String, pub apps: Vec<SceneApp> }
+#[derive(Debug, serde::Deserialize)]
+pub struct SceneApp { pub exe: String, pub volume: u8, pub muted: bool }
+pub fn parse_scene(raw: &str) -> Result<Scene, String> {
+    let mut scene: Scene = serde_json::from_str(raw).map_err(|_| "Configure the audio scene first")?;
+    if scene.name.trim().is_empty() || scene.name.len() > 80 || scene.apps.is_empty() || scene.apps.len() > 32 {
+        return Err("An audio scene needs a name and between 1 and 32 apps".into());
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    for app in &mut scene.apps {
+        app.exe = target(&app.exe)?;
+        if app.volume > 100 || !seen.insert(app.exe.clone()) { return Err("Use each app once and volumes from 0 to 100".into()); }
+    }
+    Ok(scene)
+}
+
+fn run_scene(scene: &Scene, targets: &[String], mut apply: impl FnMut(usize, &SceneApp) -> bool) -> Result<String, String> {
+    let missing: Vec<_> = scene.apps.iter().filter(|app| !targets.contains(&app.exe)).map(|a| a.exe.as_str()).collect();
+    if !missing.is_empty() { return Err(format!("Scene not applied. Play audio in: {}", missing.join(", "))); }
+    let mut failed = 0;
+    let mut changed = 0;
+    for app in &scene.apps {
+        for (index, _) in targets.iter().enumerate().filter(|(_, exe)| *exe == &app.exe) {
+            if apply(index, app) { changed += 1; } else { failed += 1; }
+        }
+    }
+    if failed > 0 { return Err(format!("{}: {changed} sessions updated, {failed} failed; some settings may have changed. Retry the scene.", scene.name)); }
+    Ok(format!("{}: updated {changed} audio sessions", scene.name))
+}
+
+pub fn apply_scene(raw: &str) -> Result<String, String> {
+    let scene = parse_scene(raw)?;
+    #[cfg(target_os = "windows")]
+    {
+        let _com = native::Com::new()?;
+        let sessions = native::sessions()?;
+        let targets: Vec<_> = sessions.iter().map(|s| s.exe.clone()).collect();
+        run_scene(&scene, &targets, |index, app| {
+                let session = &sessions[index];
+                // Mute before lowering/changing volume; unmute only after a successful volume write.
+                let result = unsafe {
+                    if app.muted {
+                        session.volume.SetMute(true, std::ptr::null()).and_then(|_| session.volume.SetMasterVolume(app.volume as f32 / 100.0, std::ptr::null()))
+                    } else {
+                        session.volume.SetMasterVolume(app.volume as f32 / 100.0, std::ptr::null()).and_then(|_| session.volume.SetMute(false, std::ptr::null()))
+                    }
+                };
+                result.is_ok()
+        })
+    }
+    #[cfg(not(target_os = "windows"))]
+    { let _ = scene; Err("Audio scenes require Windows".into()) }
+}
+
 pub fn list() -> Result<Vec<AudioApp>, String> {
     #[cfg(target_os = "windows")]
     {
@@ -149,6 +204,26 @@ mod native {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn scenes_validate_all_targets_before_changes() {
+        let valid = r#"{"name":"Meeting","apps":[{"exe":" Spotify.EXE ","volume":15,"muted":true}]}"#;
+        assert_eq!(parse_scene(valid).unwrap().apps[0].exe, "spotify.exe");
+        assert!(parse_scene(&valid.replace("15", "101")).is_err());
+        assert!(parse_scene(&valid.replace(" Spotify.EXE ", "@foreground")).is_err());
+        assert!(parse_scene(r#"{"name":"Empty","apps":[]}"#).is_err());
+        assert!(parse_scene(r#"{"name":"Duplicate","apps":[{"exe":"a.exe","volume":0,"muted":false},{"exe":"A.EXE","volume":50,"muted":true}]}"#).is_err());
+    }
+    #[test]
+    fn scenes_preflight_all_apps_and_report_partial_writes() {
+        let scene = parse_scene(r#"{"name":"Work","apps":[{"exe":"a.exe","volume":25,"muted":false},{"exe":"b.exe","volume":0,"muted":true}]}"#).unwrap();
+        let mut writes = Vec::new();
+        assert!(run_scene(&scene, &["a.exe".into()], |i, _| { writes.push(i); true }).is_err());
+        assert!(writes.is_empty());
+        let targets = ["a.exe".into(), "a.exe".into(), "b.exe".into(), "unrelated.exe".into()];
+        assert!(run_scene(&scene, &targets, |i, app| { assert_eq!(app.volume, if i == 2 { 0 } else { 25 }); assert_eq!(app.muted, i == 2); writes.push(i); i != 1 }).unwrap_err().contains("2 sessions updated, 1 failed"));
+        assert_eq!(writes, vec![0, 1, 2]);
+        assert!(run_scene(&scene, &targets, |_, _| true).unwrap().contains("3 audio sessions"));
+    }
     #[test]
     fn live_states_preserve_ranges_and_mixed_mute() {
         let state = aggregate("app.exe".into(), &[(20, false), (80, true)]);

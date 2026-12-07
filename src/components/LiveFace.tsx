@@ -9,6 +9,14 @@ export type LiveLook = { title: string; icon: string; level: number | null; mute
 export function liveKeyLook(actionId: string, title: string, icon: string, face: DeckFaceState | null, param = ""): LiveLook {
   const still = { title, icon, level: null, muted: false };
   if (actionId.startsWith("audio.app_")) return { ...appAudioLook(param, face), icon };
+  if (actionId.startsWith("timer.")) {
+    try {
+      const config = JSON.parse(param);
+      const timer = face?.timers?.[config.id];
+      const label = timer?.label ?? `${String(Math.floor(config.seconds / 60)).padStart(2, "0")}:${String(config.seconds % 60).padStart(2, "0")}`;
+      return { ...still, title: label, icon: timer?.phase === "Done" ? "Check" : timer && !timer.running ? "Pause" : "Clock" };
+    } catch { return { ...still, title: "Set timer" }; }
+  }
   if (!face) return still;
   if (actionId === "sys.cpu" && face.cpuPercent != null) {
     return { title: `CPU ${face.cpuPercent}%`, icon, level: face.cpuPercent, muted: false };

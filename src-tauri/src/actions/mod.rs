@@ -784,6 +784,8 @@ pub fn execute_key_action_live(
             "audio.stop_sound" => crate::soundboard::stop(),
             "audio.volume_mute" => toggle_speaker_mute(),
             "audio.cycle_output" => cycle_output(action_param),
+            "audio.scene" => app_audio::apply_scene(action_param),
+            "timer.toggle" | "timer.reset" => crate::countdown::execute(action_id, action_param),
             "audio.app_volume_up" | "audio.app_volume_down" | "audio.app_mute" => app_audio::execute(action_id, action_param),
             "obs.start_stream" | "obs.toggle_record" | "obs.save_replay" | "obs.next_scene"
             | "obs.prev_scene" | "obs.toggle_virtualcam" | "obs.toggle_replay" | "obs.pause_record"

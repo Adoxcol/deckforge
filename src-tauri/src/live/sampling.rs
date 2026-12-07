@@ -150,6 +150,7 @@ fn read_face(previous: &DeckFaceState, needs_apps: bool, needs_foreground: bool,
         Vec::new()
     };
     DeckFaceState {
+        timers: crate::countdown::snapshot(),
         batteries: if face_needs.batteries { crate::battery::snapshot() } else { Default::default() },
         media_playing: playing,
         media_title: title,

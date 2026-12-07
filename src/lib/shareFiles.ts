@@ -562,5 +562,5 @@ export function placeBackup(profiles: Profile[], macros: MacroSequence[], existi
   const placedMacros = macros.map(macro => ({ ...macro, id: macroMap.get(macro.id)!, steps: macro.steps.map(step => ({
     ...step, parameter: step.stepType === "SwitchProfile" ? lookup(step.parameter, profiles, profileMap) : step.parameter,
   })) }));
-  return { profiles: placed, macros: placedMacros };
+  return { profiles: placed, macros: placedMacros, profileMap, macroMap };
 }

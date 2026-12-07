@@ -22,6 +22,12 @@ pub(crate) fn spawn_desktop_worker(app: tauri::AppHandle, shared: SharedState) {
                     push_face_deltas(&shared, &app);
                 }
             }
+            let timers = crate::countdown::snapshot();
+            let timer_changed = {
+                let mut guard = shared.lock_safe();
+                if guard.face.timers != timers { guard.face.timers = timers; true } else { false }
+            };
+            if timer_changed { push_face_deltas(&shared, &app); }
             if let Some(window) = foreground_window() {
                 let ignored = window.exe_name.eq_ignore_ascii_case("deckforge.exe");
                 if ignored {
