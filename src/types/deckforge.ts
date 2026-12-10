@@ -130,6 +130,8 @@ export interface EncoderConfig {
 }
 
 export type KnobLedEffect = "static" | "breathe" | "rainbow";
+export type StripMode = "" | "now_playing" | "queue";
+export type StripArtFit = "stretch" | "contain";
 
 export interface ProfilePage {
   id: string;
@@ -139,6 +141,8 @@ export interface ProfilePage {
   encoders: EncoderConfig[];
   stripMedia?: ScreenMediaConfig | null;
   stripNowPlaying?: boolean;
+  stripMode?: StripMode;
+  stripArtFit?: StripArtFit;
   knobLedEffect?: KnobLedEffect;
 }
 
@@ -276,6 +280,19 @@ export interface AudioAppState {
 
 export interface BatteryReading { percent: number | null; charging: boolean }
 
+export interface QueueTrack {
+  title: string;
+  artist: string;
+  artDataUrl?: string | null;
+}
+
+export interface SpotifyStatus {
+  connected: boolean;
+  clientId: string;
+  displayName: string;
+  redirectUri: string;
+}
+
 export interface DeckFaceState {
   timers?: Record<string, { label: string; running: boolean; remaining: number; phase: string }>;
   batteries?: { mouse: BatteryReading; headset: BatteryReading };
@@ -283,6 +300,12 @@ export interface DeckFaceState {
   foregroundAudioExe?: string | null;
   mediaPlaying: boolean | null;
   mediaTitle: string;
+  mediaArtist?: string;
+  mediaAlbum?: string;
+  mediaSource?: string;
+  mediaPositionSec?: number | null;
+  mediaDurationSec?: number | null;
+  mediaQueue?: QueueTrack[];
   mediaArtDataUrl?: string | null;
   micMuted: boolean | null;
   speakerMuted: boolean | null;

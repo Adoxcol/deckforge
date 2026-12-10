@@ -6,6 +6,7 @@ pub mod game_mode;
 pub mod media;
 mod media_download;
 pub mod plugins;
+pub mod spotify;
 pub mod updates;
 
 use actions::{
@@ -179,7 +180,10 @@ pub fn run() {
             updates::update_ready,
             commands::audio_apps,
             commands::audio_outputs,
-            commands::pick_sound_file
+            commands::pick_sound_file,
+            spotify::get_spotify_status,
+            spotify::connect_spotify,
+            spotify::disconnect_spotify
         ])
         .run(tauri::generate_context!())
         .expect("error while running DeckForge Tauri application");

@@ -78,10 +78,25 @@ pub struct ZoneJob {
 }
 
 #[derive(Debug, Clone)]
+pub struct StripNowPlayingJob {
+    pub mode: String,
+    pub art_fit: String,
+    pub playing: bool,
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub source: String,
+    pub position_sec: Option<u32>,
+    pub duration_sec: Option<u32>,
+    pub art: Vec<u8>,
+    pub queue: Vec<crate::spotify::QueueTrack>,
+    pub spotify_connected: bool,
+}
+
+#[derive(Debug, Clone)]
 pub struct StripJob {
     pub media_id: Option<String>,
-    pub art: Option<Vec<u8>>,
-    pub title: Option<String>,
+    pub now_playing: Option<StripNowPlayingJob>,
     pub fit: String,
     pub speed: f32,
     pub loop_playback: bool,
@@ -357,13 +372,13 @@ pub fn publish_screens(
                     if job.speed <= 0.0 { 1.0 } else { job.speed },
                     job.loop_playback,
                 )
-            } else if let Some(art) = &job.art {
+            } else if let Some(np) = &job.now_playing {
                 crate::media::render_art_strip(
-                    art,
+                    &np.art,
                     ts_caps.pixel_width,
                     ts_caps.pixel_height,
                     dev.keys.rotation,
-                    job.title.as_deref(),
+                    Some(np.title.as_str()),
                 )
                 .map(|jpeg| RenderedFrames {
                     jpegs: vec![jpeg],
@@ -610,17 +625,28 @@ fn render_touch_window(
             ) {
                 return Some(frames);
             }
-        } else if let Some(art) = &job.art {
-            if let Some(jpeg) = crate::media::render_art_strip_window(
-                art,
-                strip_width,
-                strip_height,
+        } else if let Some(np) = &job.now_playing {
+            let data = crate::media::NowPlayingStripData {
+                mode: &np.mode,
+                art_fit: &np.art_fit,
+                playing: np.playing,
+                title: &np.title,
+                artist: &np.artist,
+                album: &np.album,
+                source: &np.source,
+                position_sec: np.position_sec,
+                duration_sec: np.duration_sec,
+                art: &np.art,
+                queue: &np.queue,
+                spotify_connected: np.spotify_connected,
+            };
+            if let Some(jpeg) = crate::media::render_now_playing_strip_window(
+                &data,
                 index as u32,
                 count as u32,
                 AKP05E_TOUCH_WINDOW_W,
                 AKP05E_TOUCH_WINDOW_H,
                 rotation,
-                job.title.as_deref(),
             ) {
                 return Some(RenderedFrames {
                     jpegs: vec![jpeg],

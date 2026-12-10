@@ -393,19 +393,76 @@ fn read_media_art_windows() -> Option<Vec<u8>> {
     Some(bytes)
 }
 
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct MediaFaceInfo {
+    pub playing: Option<bool>,
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    pub source_app: String,
+    pub position_sec: Option<u32>,
+    pub duration_sec: Option<u32>,
+}
+
 pub fn read_media_face() -> (Option<bool>, String) {
+    let info = read_media_face_info();
+    (info.playing, info.title)
+}
+
+pub fn read_media_face_info() -> MediaFaceInfo {
     #[cfg(target_os = "windows")]
     {
-        read_media_face_windows()
+        read_media_face_info_windows()
     }
     #[cfg(not(target_os = "windows"))]
     {
-        (None, String::new())
+        MediaFaceInfo::default()
+    }
+}
+
+fn friendly_source_name(raw: &str) -> String {
+    let lower = raw.to_lowercase();
+    if lower.contains("spotify") {
+        "Spotify".into()
+    } else if lower.contains("applemusic") || lower.contains("apple.music") {
+        "Apple Music".into()
+    } else if lower.contains("tidal") {
+        "TIDAL".into()
+    } else if lower.contains("vlc") {
+        "VLC".into()
+    } else if lower.contains("foobar") {
+        "foobar2000".into()
+    } else if lower.contains("chrome") {
+        "Chrome".into()
+    } else if lower.contains("msedge") || lower.contains("edge") {
+        "Edge".into()
+    } else if lower.contains("firefox") {
+        "Firefox".into()
+    } else if lower.contains("brave") {
+        "Brave".into()
+    } else if lower.contains("opera") {
+        "Opera".into()
+    } else if lower.contains("musicbee") {
+        "MusicBee".into()
+    } else if lower.contains("zune") || lower.contains("mediaplayer") {
+        "Media Player".into()
+    } else {
+        let stem = raw
+            .rsplit(['\\', '/', '!'])
+            .next()
+            .unwrap_or(raw)
+            .trim_end_matches(".exe")
+            .trim_end_matches(".EXE");
+        if stem.is_empty() {
+            "Media".into()
+        } else {
+            stem.chars().take(16).collect()
+        }
     }
 }
 
 #[cfg(target_os = "windows")]
-fn read_media_face_windows() -> (Option<bool>, String) {
+fn read_media_face_info_windows() -> MediaFaceInfo {
     use windows::Media::Control::{
         GlobalSystemMediaTransportControlsSessionManager,
         GlobalSystemMediaTransportControlsSessionPlaybackStatus,
@@ -413,28 +470,61 @@ fn read_media_face_windows() -> (Option<bool>, String) {
     let manager = match GlobalSystemMediaTransportControlsSessionManager::RequestAsync() {
         Ok(op) => match op.get() {
             Ok(manager) => manager,
-            Err(_) => return (None, String::new()),
+            Err(_) => return MediaFaceInfo::default(),
         },
-        Err(_) => return (None, String::new()),
+        Err(_) => return MediaFaceInfo::default(),
     };
-    let session = match pick_media_session(&manager) {
-        Ok((session, _)) => session,
-        Err(_) => return (None, String::new()),
+    let (session, raw_source) = match pick_media_session(&manager) {
+        Ok(pair) => pair,
+        Err(_) => return MediaFaceInfo::default(),
     };
     let playing = session
         .GetPlaybackInfo()
         .ok()
         .and_then(|info| info.PlaybackStatus().ok())
         == Some(GlobalSystemMediaTransportControlsSessionPlaybackStatus::Playing);
-    let title = session
+    let props = session
         .TryGetMediaPropertiesAsync()
         .ok()
-        .and_then(|op| op.get().ok())
-        .and_then(|props| props.Title().ok())
+        .and_then(|op| op.get().ok());
+    let title = props
+        .as_ref()
+        .and_then(|p| p.Title().ok())
         .map(|t| t.to_string())
-        .filter(|t| !t.is_empty())
+        .filter(|t| !t.trim().is_empty())
         .unwrap_or_else(|| if playing { "Playing".to_string() } else { "Paused".to_string() });
-    (Some(playing), title)
+    let artist = props
+        .as_ref()
+        .and_then(|p| p.Artist().ok())
+        .map(|s| s.to_string())
+        .unwrap_or_default();
+    let album = props
+        .as_ref()
+        .and_then(|p| p.AlbumTitle().ok())
+        .map(|s| s.to_string())
+        .unwrap_or_default();
+    let (position_sec, duration_sec) = session
+        .GetTimelineProperties()
+        .ok()
+        .and_then(|tl| {
+            let end = tl.EndTime().ok()?.Duration;
+            if end <= 0 {
+                return None;
+            }
+            let pos = tl.Position().ok().map(|p| p.Duration).unwrap_or(0).clamp(0, end);
+            Some(((pos / 10_000_000) as u32, (end / 10_000_000) as u32))
+        })
+        .map(|(p, d)| (Some(p), Some(d)))
+        .unwrap_or((None, None));
+    MediaFaceInfo {
+        playing: Some(playing),
+        title,
+        artist,
+        album,
+        source_app: friendly_source_name(&raw_source),
+        position_sec,
+        duration_sec,
+    }
 }
 
 /// Parses a human-readable chord string such as `"Win+D"`, `"Ctrl+Shift+M"`, `"Alt+F4"`, `"VK_MEDIA_PLAY_PAUSE"`

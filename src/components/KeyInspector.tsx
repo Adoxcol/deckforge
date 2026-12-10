@@ -25,6 +25,8 @@ import {
   type ObsSettings,
   type ScreenMediaConfig,
   type ScreenTarget,
+  type StripArtFit,
+  type StripMode,
   type TouchZoneConfig,
 } from "../types/deckforge";
 
@@ -86,8 +88,10 @@ interface KeyInspectorProps {
   onApplyKnobLedsToAllPages: () => void;
   knobLedEffect?: KnobLedEffect;
   onKnobLedEffectChange: (effect: KnobLedEffect) => void;
-  stripNowPlaying?: boolean;
-  onStripNowPlayingChange?: (enabled: boolean) => void;
+  stripMode?: StripMode;
+  stripArtFit?: StripArtFit;
+  onStripModeChange?: (mode: StripMode) => void;
+  onStripArtFitChange?: (fit: StripArtFit) => void;
   updateSelectedKey: (patch: Partial<KeyConfig>) => void;
   updateSelectedZone: (index: number, patch: Partial<TouchZoneConfig>) => void;
   useSampleAnimation: (target: ScreenTarget, index: number) => Promise<void>;
@@ -133,8 +137,10 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
   onApplyKnobLedsToAllPages,
   knobLedEffect = "static",
   onKnobLedEffectChange,
-  stripNowPlaying = false,
-  onStripNowPlayingChange,
+  stripMode = "",
+  stripArtFit = "stretch",
+  onStripModeChange,
+  onStripArtFitChange,
   updateSelectedKey,
   updateSelectedZone,
   useSampleAnimation,
@@ -342,24 +348,70 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
 
         {surface === "strip" && (
           <div className="flex flex-col gap-2.5">
-            {onStripNowPlayingChange && (
-              <div className="p-2.5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex items-center justify-between gap-2.5">
-                <div className="min-w-0">
-                  <div className="text-[11.5px] font-semibold text-[var(--text-primary)]">Now Playing backdrop</div>
-                  <p className="text-[10.5px] leading-snug text-[var(--text-secondary)] mt-0.5">
-                    Span live album art and song title across the full strip while music plays. Falls back to zone cards when stopped.
-                  </p>
+            {onStripModeChange && (
+              <div className="p-2.5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex flex-col gap-2">
+                <div className="text-[11.5px] font-semibold text-[var(--text-primary)]">Full-strip live mode</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {([
+                    { id: "", label: "Zones", hint: "4 widgets" },
+                    { id: "now_playing", label: "Now Playing", hint: "Art + info" },
+                    { id: "queue", label: "Up Next", hint: "Spotify queue" },
+                  ] as const).map((opt) => {
+                    const active = stripMode === opt.id;
+                    return (
+                      <button
+                        key={opt.id || "zones"}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() => onStripModeChange(opt.id)}
+                        className={`px-2 py-2 rounded-md border text-center cursor-pointer transition-all ${
+                          active
+                            ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                        }`}
+                      >
+                        <div className="text-[11px] font-semibold leading-tight">{opt.label}</div>
+                        <div className="text-[9.5px] opacity-75 mt-0.5">{opt.hint}</div>
+                      </button>
+                    );
+                  })}
                 </div>
-                <ToggleSwitch
-                  checked={stripNowPlaying}
-                  onChange={() => onStripNowPlayingChange(!stripNowPlaying)}
-                  ariaLabel="Now Playing album art backdrop"
-                  size="sm"
-                />
+                {stripMode !== "" && onStripArtFitChange && (
+                  <div className="pt-1 border-t border-[var(--border-subtle)] flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-[var(--text-secondary)]">Album art fit</span>
+                    <div className="flex gap-1">
+                      {([
+                        { id: "stretch", label: "Stretch" },
+                        { id: "contain", label: "Square" },
+                      ] as const).map((fit) => (
+                        <button
+                          key={fit.id}
+                          type="button"
+                          aria-pressed={stripArtFit === fit.id}
+                          onClick={() => onStripArtFitChange(fit.id)}
+                          className={`px-2 py-1 rounded text-[10.5px] font-medium border cursor-pointer transition-colors ${
+                            stripArtFit === fit.id
+                              ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
+                              : "border-[var(--border-subtle)] bg-[var(--bg-input)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {fit.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <p className="text-[10.5px] leading-snug text-[var(--text-secondary)]">
+                  {stripMode === "queue"
+                    ? "Window 1 shows Now Playing; windows 2–4 show your next 3 Spotify queue tracks. Connect Spotify in Settings → Devices & integrations."
+                    : stripMode === "now_playing"
+                    ? "Spans album cover, Now Playing title & artist, live progress bar, and Up Next across all 4 touch windows. Falls back to zone widgets when stopped."
+                    : "Each touch window shows its own widget. Pick Now Playing or Up Next to turn the whole strip into a live music bar."}
+                </p>
               </div>
             )}
             <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-              A custom full-strip image covers all zones and takes priority over Now Playing backdrop. Leave both off to keep individual zone widgets.
+              A custom full-strip image covers all zones and takes priority over full-strip live modes.
             </p>
           </div>
         )}

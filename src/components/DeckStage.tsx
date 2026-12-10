@@ -304,25 +304,157 @@ export const DeckStage = React.memo(function DeckStage({
                   Whole touch strip
                   {activePage.stripMedia
                     ? " · custom image"
-                    : activePage.stripNowPlaying
-                    ? " · now playing art"
+                    : (activePage.stripMode || (activePage.stripNowPlaying ? "now_playing" : "")) === "queue"
+                    ? " · Up Next queue"
+                    : (activePage.stripMode || (activePage.stripNowPlaying ? "now_playing" : "")) === "now_playing"
+                    ? " · Now Playing"
                     : ""}
                 </span>
               </span>
               <span className="font-mono text-[10px] text-[var(--text-muted)]">{activeDevice.touchStrip.pixelWidth}×{activeDevice.touchStrip.pixelHeight}</span>
             </button>
+            {(() => {
+              const effectiveMode = activePage.stripMode || (activePage.stripNowPlaying ? "now_playing" : "");
+              const hasMedia = face != null && (face.mediaPlaying != null || Boolean(face.mediaArtDataUrl) || (face.mediaQueue?.length ?? 0) > 0);
+              const showLiveStrip = !activePage.stripMedia && effectiveMode !== "" && hasMedia;
+              const artFitClass = activePage.stripArtFit === "contain" ? "object-contain" : "object-fill";
+              const fmtTime = (sec?: number | null) => {
+                if (sec == null) return "";
+                const m = Math.floor(sec / 60);
+                const s = sec % 60;
+                return `${m}:${String(s).padStart(2, "0")}`;
+              };
+              const pct =
+                face?.mediaPositionSec != null && face?.mediaDurationSec
+                  ? Math.max(0, Math.min(100, (face.mediaPositionSec / face.mediaDurationSec) * 100))
+                  : null;
+              return (
             <div
               className="relative grid gap-2 bg-[var(--bg-app)] border border-[var(--border-subtle)] rounded-xl p-2 overflow-hidden"
               style={{ gridTemplateColumns: `repeat(${activeDevice.touchStrip.zones}, minmax(0, 1fr))` }}
             >
-              {activePage.stripNowPlaying && !activePage.stripMedia && face?.mediaArtDataUrl && (
-                <div className="pointer-events-none absolute inset-0 z-10">
-                  <img src={face.mediaArtDataUrl} alt="" className="w-full h-full object-cover" draggable={false} />
-                  {face.mediaTitle && (
-                    <div className="absolute inset-x-0 bottom-0 px-3 py-1 bg-black/70 text-[11px] font-semibold text-white text-center truncate">
-                      {face.mediaTitle}
+              {showLiveStrip && effectiveMode === "now_playing" && (
+                <div
+                  className="pointer-events-none absolute inset-0 z-10 grid gap-2 p-2 bg-[#0d1018]"
+                  style={{ gridTemplateColumns: `repeat(${activeDevice.touchStrip.zones}, minmax(0, 1fr))` }}
+                >
+                  <div className="relative rounded-lg overflow-hidden bg-[#141924] border border-white/10">
+                    {face?.mediaArtDataUrl ? (
+                      <img src={face.mediaArtDataUrl} alt="" className={`w-full h-full ${artFitClass}`} draggable={false} />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-[10px] font-semibold text-[#35C98B]">
+                        {face?.mediaPlaying ? "NOW PLAYING" : "PAUSED"}
+                      </div>
+                    )}
+                  </div>
+                  <div className="rounded-lg bg-gradient-to-b from-[#1d2436] to-[#141924] border border-white/10 px-2 py-1.5 flex flex-col justify-center items-center text-center min-w-0">
+                    <span className={`text-[9px] font-bold tracking-wider uppercase ${face?.mediaPlaying ? "text-[#35C98B]" : "text-[#F4B860]"}`}>
+                      {face?.mediaPlaying ? "Now Playing" : "Paused"}
+                    </span>
+                    <span className="text-[11.5px] font-semibold text-white truncate max-w-full mt-0.5">
+                      {face?.mediaTitle || "Playing"}
+                    </span>
+                    {face?.mediaArtist && (
+                      <span className="text-[10px] text-[var(--text-secondary)] truncate max-w-full">
+                        {face.mediaArtist}
+                      </span>
+                    )}
+                  </div>
+                  <div className="rounded-lg bg-gradient-to-b from-[#1d2436] to-[#141924] border border-white/10 px-2.5 py-1.5 flex flex-col justify-center items-center gap-1 min-w-0">
+                    <span className="text-[9.5px] text-[var(--text-secondary)] truncate max-w-full">
+                      {face?.mediaAlbum || face?.mediaSource || "Playback"}
+                    </span>
+                    {pct != null ? (
+                      <>
+                        <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                          <div className="h-full bg-[#35C98B]" style={{ width: `${pct}%` }} />
+                        </div>
+                        <span className="text-[9.5px] font-mono tabular-nums text-white/85">
+                          {fmtTime(face?.mediaPositionSec)} / {fmtTime(face?.mediaDurationSec)}
+                        </span>
+                      </>
+                    ) : (
+                      <span className="text-[11px] font-semibold text-[#35C98B] truncate max-w-full">
+                        {face?.mediaSource || "Media"}
+                      </span>
+                    )}
+                  </div>
+                  <div className="rounded-lg bg-gradient-to-b from-[#1d2436] to-[#141924] border border-white/10 px-2 py-1.5 flex items-center gap-2 min-w-0">
+                    {face?.mediaQueue?.[0] ? (
+                      <>
+                        {face.mediaQueue[0].artDataUrl && (
+                          <img src={face.mediaQueue[0].artDataUrl} alt="" className="w-8 h-8 rounded object-fill shrink-0 border border-white/10" draggable={false} />
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[8.5px] font-bold tracking-wider uppercase text-[#35C98B]">Up Next</div>
+                          <div className="text-[10.5px] font-semibold text-white truncate">{face.mediaQueue[0].title}</div>
+                          {face.mediaQueue[0].artist && (
+                            <div className="text-[9.5px] text-[var(--text-secondary)] truncate">{face.mediaQueue[0].artist}</div>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <div className="w-full text-center">
+                        <div className="text-[8.5px] font-bold tracking-wider uppercase text-[var(--text-muted)]">Player</div>
+                        <div className="text-[11px] font-semibold text-[#35C98B] truncate">{face?.mediaSource || "Media"}</div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+              {showLiveStrip && effectiveMode === "queue" && (
+                <div
+                  className="pointer-events-none absolute inset-0 z-10 grid gap-2 p-2 bg-[#0d1018]"
+                  style={{ gridTemplateColumns: `repeat(${activeDevice.touchStrip.zones}, minmax(0, 1fr))` }}
+                >
+                  <div className="relative rounded-lg overflow-hidden bg-[#141924] border border-white/10">
+                    {face?.mediaArtDataUrl && (
+                      <img src={face.mediaArtDataUrl} alt="" className={`w-full h-full ${artFitClass}`} draggable={false} />
+                    )}
+                    <div className="absolute inset-x-0 top-0 px-1.5 py-0.5 bg-black/65 text-[8.5px] font-bold tracking-wider uppercase text-[#35C98B] text-center">
+                      {face?.mediaPlaying ? "Now Playing" : "Paused"}
                     </div>
-                  )}
+                    <div className="absolute inset-x-0 bottom-0 px-1.5 py-0.5 bg-black/75 text-[10px] font-semibold text-white truncate text-center">
+                      {face?.mediaTitle || "Playing"}
+                    </div>
+                    {pct != null && (
+                      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-white/15">
+                        <div className="h-full bg-[#35C98B]" style={{ width: `${pct}%` }} />
+                      </div>
+                    )}
+                  </div>
+                  {[0, 1, 2].map((qIdx) => {
+                    const item = face?.mediaQueue?.[qIdx];
+                    return (
+                      <div key={qIdx} className="rounded-lg bg-gradient-to-b from-[#1d2436] to-[#141924] border border-white/10 px-2 py-1.5 flex items-center gap-2 min-w-0">
+                        {item ? (
+                          <>
+                            {item.artDataUrl && (
+                              <img src={item.artDataUrl} alt="" className="w-8 h-8 rounded object-fill shrink-0 border border-white/10" draggable={false} />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="text-[8.5px] font-bold tracking-wider uppercase text-[#35C98B]">
+                                {qIdx === 0 ? "Up Next" : `Next #${qIdx + 1}`}
+                              </div>
+                              <div className="text-[10.5px] font-semibold text-white truncate">{item.title}</div>
+                              {item.artist && (
+                                <div className="text-[9.5px] text-[var(--text-secondary)] truncate">{item.artist}</div>
+                              )}
+                            </div>
+                          </>
+                        ) : (
+                          <div className="w-full text-center">
+                            <div className="text-[8.5px] font-bold tracking-wider uppercase text-[var(--text-muted)]">
+                              {qIdx === 0 ? "Up Next" : `Next #${qIdx + 1}`}
+                            </div>
+                            <div className="text-[10px] text-[var(--text-secondary)] truncate">
+                              {qIdx === 0 ? "Connect Spotify" : "—"}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
               {activePage.touchZones.slice(0, activeDevice.touchStrip.zones).map((tz) => {
@@ -388,6 +520,8 @@ export const DeckStage = React.memo(function DeckStage({
                 );
               })}
             </div>
+              );
+            })()}
           </div>
         )}
 

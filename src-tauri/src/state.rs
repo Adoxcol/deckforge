@@ -30,6 +30,18 @@ pub struct DeckFaceState {
     pub batteries: crate::battery::PeripheralBatteries,
     pub media_playing: Option<bool>,
     pub media_title: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub media_artist: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub media_album: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub media_source: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media_position_sec: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media_duration_sec: Option<u32>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub media_queue: Vec<crate::spotify::QueueTrack>,
     pub mic_muted: Option<bool>,
     pub speaker_muted: Option<bool>,
     pub volume_percent: Option<u8>,

@@ -258,18 +258,31 @@ pub(crate) fn plan_screens(dev: &DeviceDescriptor, page: &ProfilePage, face: &De
     let strip = if let Some(m) = page.strip_media.as_ref() {
         Some(StripJob {
             media_id: Some(m.media_id.clone()),
-            art: None,
-            title: None,
+            now_playing: None,
             fit: m.fit.clone(),
             speed: m.speed,
             loop_playback: m.loop_playback,
         })
-    } else if page.strip_now_playing && !face.media_art.is_empty() {
+    } else if !page.effective_strip_mode().is_empty()
+        && (face.media_playing.is_some() || !face.media_art.is_empty() || !face.media_queue.is_empty())
+    {
         Some(StripJob {
             media_id: None,
-            art: Some(face.media_art.clone()),
-            title: strip_now_playing_title(face),
-            fit: "cover".into(),
+            now_playing: Some(crate::drivers::hal::StripNowPlayingJob {
+                mode: page.effective_strip_mode().to_string(),
+                art_fit: page.effective_strip_art_fit().to_string(),
+                playing: face.media_playing == Some(true),
+                title: strip_now_playing_title(face).unwrap_or_default(),
+                artist: face.media_artist.clone(),
+                album: face.media_album.clone(),
+                source: face.media_source.clone(),
+                position_sec: face.media_position_sec,
+                duration_sec: face.media_duration_sec,
+                art: face.media_art.clone(),
+                queue: face.media_queue.clone(),
+                spotify_connected: crate::spotify::is_connected(),
+            }),
+            fit: page.effective_strip_art_fit().to_string(),
             speed: 1.0,
             loop_playback: false,
         })

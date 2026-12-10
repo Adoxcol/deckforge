@@ -1009,6 +1009,35 @@ export const deckforgeApi = {
     }
   },
 
+  async getSpotifyStatus(): Promise<import("../types/deckforge").SpotifyStatus> {
+    if (isTauriRuntime()) {
+      return await invoke<import("../types/deckforge").SpotifyStatus>("get_spotify_status");
+    }
+    return {
+      connected: false,
+      clientId: "",
+      displayName: "",
+      redirectUri: "http://127.0.0.1:18473/callback",
+    };
+  },
+
+  async connectSpotify(clientId: string): Promise<import("../types/deckforge").SpotifyStatus> {
+    if (!isTauriRuntime()) throw new Error("Spotify sign-in requires the Windows desktop app.");
+    return await invoke<import("../types/deckforge").SpotifyStatus>("connect_spotify", { clientId });
+  },
+
+  async disconnectSpotify(): Promise<import("../types/deckforge").SpotifyStatus> {
+    if (!isTauriRuntime()) {
+      return {
+        connected: false,
+        clientId: "",
+        displayName: "",
+        redirectUri: "http://127.0.0.1:18473/callback",
+      };
+    }
+    return await invoke<import("../types/deckforge").SpotifyStatus>("disconnect_spotify");
+  },
+
   async onDeckFace(handler: (face: DeckFaceState) => void): Promise<UnlistenFn> {
     if (isTauriRuntime()) {
       return await listen<DeckFaceState>("deck-face", (event) => handler(event.payload));

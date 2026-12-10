@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import { ArrowUpRight, BookOpen, Database, Info, Monitor, Power, Usb } from "lucide-react";
+import { ArrowUpRight, BookOpen, Copy, Database, Info, Monitor, Music, Power, Usb } from "lucide-react";
 import { deckforgeApi, isTauriRuntime } from "../bridge/tauriBridge";
-import type { NavScreenId, Profile } from "../types/deckforge";
+import type { NavScreenId, Profile, SpotifyStatus } from "../types/deckforge";
 import { BackupPanel } from "../components/BackupPanel";
 import { UpdatesPanel } from "../components/UpdatesPanel";
 import { ToggleSwitch } from "../components/ToggleSwitch";
@@ -23,12 +23,22 @@ export const SettingsScreen: React.FC<{ profiles: Profile[]; startupProfileId: s
   const [startupProfileError, setStartupProfileError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [spotify, setSpotify] = useState<SpotifyStatus | null>(null);
+  const [spotifyClientId, setSpotifyClientId] = useState("");
+  const [spotifyBusy, setSpotifyBusy] = useState(false);
+  const [spotifyError, setSpotifyError] = useState<string | null>(null);
+  const [copiedUri, setCopiedUri] = useState(false);
   const desktop = isTauriRuntime();
   useEffect(() => {
     let alive = true;
     const refresh = () => { void deckforgeApi.getLaunchAtLogin().then(value => { if (alive) setLaunchAtLogin(value); })
       .catch(error => { if (alive) setError(String(error)); })
-      .finally(() => { if (alive) setLoading(false); }); };
+      .finally(() => { if (alive) setLoading(false); });
+      void deckforgeApi.getSpotifyStatus().then(st => {
+        if (!alive) return;
+        setSpotify(st);
+        if (st.clientId) setSpotifyClientId(st.clientId);
+      }).catch(() => {}); };
     refresh();
     window.addEventListener("deckforge-settings-restored", refresh);
     return () => { alive = false; window.removeEventListener("deckforge-settings-restored", refresh); };
@@ -107,6 +117,89 @@ export const SettingsScreen: React.FC<{ profiles: Profile[]; startupProfileId: s
             <p>Assign shortcuts, apps, media controls, or OBS actions in the workspace. Configure OBS connection details on an OBS action.</p>
             <p className="text-xs">Discovered AJAZZ plugins are inventory only. Their vendor actions cannot run in DeckForge.</p>
             <div className="flex flex-wrap gap-2">{link("Edit actions", "workspace")}{link("Open Macro Studio", "macros")}{link("View plugin inventory", "plugins")}</div>
+          </section>
+          <section className={card} aria-labelledby="spotify-queue-heading">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-[var(--text-primary)]">
+                <Music size={16} className="text-[#35C98B]" />
+                <h2 id="spotify-queue-heading" className="text-sm font-semibold">Spotify Up Next queue</h2>
+              </div>
+              <span className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
+                spotify?.connected
+                  ? "bg-[#35C98B]/15 border-[#35C98B]/40 text-[#35C98B]"
+                  : "bg-[var(--bg-sidebar)] border-[var(--border-subtle)] text-[var(--text-muted)]"
+              }`}>
+                {spotify?.connected ? `Connected · ${spotify.displayName || "Spotify"}` : "Not connected"}
+              </span>
+            </div>
+            <p className="leading-relaxed">
+              Windows media controls only report the current track. Connect your Spotify account to show upcoming tracks in the full-strip <strong className="text-[var(--text-primary)]">Now Playing</strong> and <strong className="text-[var(--text-primary)]">Up Next</strong> queue modes.
+            </p>
+            <div className="rounded-lg bg-[var(--bg-sidebar)] border border-[var(--border-subtle)] p-3 space-y-2">
+              <div className="text-[11px] text-[var(--text-secondary)]">
+                1. Create a free app at <strong className="text-[var(--text-primary)]">developer.spotify.com/dashboard</strong> and add this Redirect URI:
+              </div>
+              <div className="flex items-center gap-2">
+                <code className="flex-1 px-2.5 py-1.5 rounded bg-[var(--bg-input)] border border-[var(--border-subtle)] font-mono text-[11px] text-[var(--text-primary)] select-all truncate">
+                  {spotify?.redirectUri ?? "http://127.0.0.1:18473/callback"}
+                </code>
+                <button
+                  type="button"
+                  className={action}
+                  onClick={() => {
+                    void navigator.clipboard?.writeText(spotify?.redirectUri ?? "http://127.0.0.1:18473/callback");
+                    setCopiedUri(true);
+                    setTimeout(() => setCopiedUri(false), 1800);
+                  }}
+                >
+                  <Copy size={13} />
+                  {copiedUri ? "Copied" : "Copy"}
+                </button>
+              </div>
+              <div className="text-[11px] text-[var(--text-secondary)] pt-1">
+                2. Paste your Spotify Client ID below and click Connect:
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={spotifyClientId}
+                  onChange={(e) => setSpotifyClientId(e.target.value)}
+                  placeholder="Spotify Client ID…"
+                  disabled={!desktop || spotifyBusy}
+                  className="flex-1 min-w-[200px] h-9 px-3 rounded-lg bg-[var(--bg-input)] border border-[var(--border-subtle)] focus:border-[var(--accent-primary)] text-xs font-mono text-[var(--text-primary)] outline-none"
+                />
+                {spotify?.connected ? (
+                  <button
+                    type="button"
+                    disabled={spotifyBusy}
+                    className={action}
+                    onClick={async () => {
+                      setSpotifyBusy(true); setSpotifyError(null);
+                      try { setSpotify(await deckforgeApi.disconnectSpotify()); }
+                      catch (e) { setSpotifyError(String(e)); }
+                      finally { setSpotifyBusy(false); }
+                    }}
+                  >
+                    Disconnect
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={!desktop || spotifyBusy || !spotifyClientId.trim()}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#35C98B] hover:bg-[#2eb87e] disabled:opacity-50 px-3.5 py-2 text-xs font-semibold text-[#0b1017] cursor-pointer transition-all"
+                    onClick={async () => {
+                      setSpotifyBusy(true); setSpotifyError(null);
+                      try { setSpotify(await deckforgeApi.connectSpotify(spotifyClientId.trim())); }
+                      catch (e) { setSpotifyError(e instanceof Error ? e.message : String(e)); }
+                      finally { setSpotifyBusy(false); }
+                    }}
+                  >
+                    {spotifyBusy ? "Waiting for browser…" : "Connect Spotify"}
+                  </button>
+                )}
+              </div>
+              {spotifyError && <p role="alert" className="text-xs text-[var(--status-error)]">{spotifyError}</p>}
+            </div>
           </section>
         </div>}
         {section === "data" && <div key="data" className="space-y-5 animate-fade-in">

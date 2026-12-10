@@ -1170,10 +1170,9 @@ export function useDeckEditor() {
     triggerToast(`Applied ${label} knob LED palette`, "info");
   };
 
-  const handleStripNowPlayingChange = (enabled: boolean) => {
+  const handleStripModeChange = (mode: import("../types/deckforge").StripMode) => {
     if (!activeProfile || !activePage) return;
     pushUndoSnapshot();
-    const stored = enabled ? true : undefined;
     setProfiles((prev) =>
       prev.map((prof) =>
         prof.id !== activeProfile.id
@@ -1182,7 +1181,31 @@ export function useDeckEditor() {
               ...prof,
               lastModifiedMs: Date.now(),
               pages: prof.pages.map((pg, pIdx) =>
-                pIdx !== selectedPageIdx ? pg : { ...pg, stripNowPlaying: stored }
+                pIdx !== selectedPageIdx
+                  ? pg
+                  : {
+                      ...pg,
+                      stripMode: mode || undefined,
+                      stripNowPlaying: mode === "now_playing" ? true : undefined,
+                    }
+              ),
+            }
+      )
+    );
+  };
+
+  const handleStripArtFitChange = (fit: import("../types/deckforge").StripArtFit) => {
+    if (!activeProfile || !activePage) return;
+    pushUndoSnapshot();
+    setProfiles((prev) =>
+      prev.map((prof) =>
+        prof.id !== activeProfile.id
+          ? prof
+          : {
+              ...prof,
+              lastModifiedMs: Date.now(),
+              pages: prof.pages.map((pg, pIdx) =>
+                pIdx !== selectedPageIdx ? pg : { ...pg, stripArtFit: fit === "stretch" ? undefined : fit }
               ),
             }
       )
@@ -1650,7 +1673,8 @@ export function useDeckEditor() {
     handleResetKnobLeds,
     handleApplyKnobLedPalette,
     handleKnobLedEffectChange,
-    handleStripNowPlayingChange,
+    handleStripModeChange,
+    handleStripArtFitChange,
     handleApplyKnobLedsToAllPages,
     ledBrightness,
     ledFollowSleep,

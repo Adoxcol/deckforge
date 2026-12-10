@@ -756,7 +756,7 @@ mod live_tests {
         };
         let page = ProfilePage {
             id: "p".into(), name: "Page".into(), keys: vec![key("sys.cpu")],
-            touch_zones: vec![], encoders: vec![], strip_media: None, strip_now_playing: false, knob_led_effect: String::new(),
+            touch_zones: vec![], encoders: vec![], strip_media: None, strip_now_playing: false, strip_mode: String::new(), strip_art_fit: String::new(), knob_led_effect: String::new(),
         };
         let needs = page_face_needs(&page);
         assert!(needs.stats);
@@ -820,7 +820,7 @@ mod auto_switch_tests {
     use crate::db::{AutoSwitchRule, Profile, ProfilePage};
 
     fn page(id: &str) -> ProfilePage {
-        ProfilePage { id: id.into(), name: id.into(), keys: vec![], touch_zones: vec![], encoders: vec![], strip_media: None, strip_now_playing: false, knob_led_effect: String::new() }
+        ProfilePage { id: id.into(), name: id.into(), keys: vec![], touch_zones: vec![], encoders: vec![], strip_media: None, strip_now_playing: false, strip_mode: String::new(), strip_art_fit: String::new(), knob_led_effect: String::new() }
     }
 
     fn profile(id: &str, pages: &[&str]) -> Profile {
@@ -974,7 +974,7 @@ mod any_game_tests {
         Profile {
             id: id.into(), name: id.into(), icon: String::new(), color_strip: String::new(),
             target_device_id: String::new(), last_modified_ms: 0,
-            pages: vec![ProfilePage { id: format!("{id}-p"), name: id.into(), keys: vec![], touch_zones: vec![], encoders: vec![], strip_media: None, strip_now_playing: false, knob_led_effect: String::new() }],
+            pages: vec![ProfilePage { id: format!("{id}-p"), name: id.into(), keys: vec![], touch_zones: vec![], encoders: vec![], strip_media: None, strip_now_playing: false, strip_mode: String::new(), strip_art_fit: String::new(), knob_led_effect: String::new() }],
         }
     }
 

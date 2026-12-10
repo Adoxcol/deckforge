@@ -131,8 +131,34 @@ pub struct ProfilePage {
     pub strip_media: Option<ScreenMediaConfig>,
     #[serde(default, skip_serializing_if = "is_false")]
     pub strip_now_playing: bool,
+    /// Full-strip live mode: "" (normal zones), "now_playing", or "queue".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub strip_mode: String,
+    /// Album art fit on full-strip Now Playing: "stretch" (default) or "contain".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub strip_art_fit: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub knob_led_effect: String,
+}
+
+impl ProfilePage {
+    pub fn effective_strip_mode(&self) -> &str {
+        if !self.strip_mode.is_empty() {
+            self.strip_mode.as_str()
+        } else if self.strip_now_playing {
+            "now_playing"
+        } else {
+            ""
+        }
+    }
+
+    pub fn effective_strip_art_fit(&self) -> &str {
+        if self.strip_art_fit.is_empty() {
+            "stretch"
+        } else {
+            self.strip_art_fit.as_str()
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -428,6 +454,8 @@ fn make_page(id: &str, name: &str, keys: Vec<KeyConfig>, zones: Vec<TouchZoneCon
         encoders: default_encoders(),
         strip_media: None,
         strip_now_playing: false,
+        strip_mode: String::new(),
+        strip_art_fit: String::new(),
         knob_led_effect: String::new(),
     }
 }
@@ -594,6 +622,8 @@ pub fn default_profiles() -> Vec<Profile> {
         encoders: default_encoders(),
         strip_media: None,
         strip_now_playing: false,
+        strip_mode: String::new(),
+        strip_art_fit: String::new(),
         knob_led_effect: String::new(),
     };
     let game = game_page();
@@ -1018,6 +1048,8 @@ pub fn parse_all_legacy_sdprofiles() -> Vec<Profile> {
                 encoders: default_encoders(),
                 strip_media: None,
                 strip_now_playing: false,
+                strip_mode: String::new(),
+                strip_art_fit: String::new(),
                 knob_led_effect: String::new(),
             }],
             last_modified_ms: now_ms(),

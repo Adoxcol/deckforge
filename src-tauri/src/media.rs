@@ -816,11 +816,22 @@ fn paint_art_zone_canvas(
     accent_hex: &str,
 ) -> RgbImage {
     if style == "cover" {
-        let mut canvas = fit_onto(img, width, height, "cover", [13, 16, 24]);
+        let mut canvas = fit_onto(img, width, height, "stretch", [13, 16, 24]);
+        let top_label = if !label.trim().is_empty() { label } else { "NOW PLAYING" };
+        for y in 0..16.min(height) {
+            for x in 0..width {
+                let p = canvas.get_pixel(x, y).0;
+                canvas.put_pixel(x, y, Rgb([p[0] / 3, p[1] / 3, p[2] / 3]));
+            }
+        }
+        let header = truncate_for_width(top_label, width.saturating_sub(10), 1);
+        if !header.is_empty() {
+            draw_text_centered(&mut canvas, &header, (width / 2) as i32, 4, 1, Rgb([195, 205, 228]));
+        }
         let caption = if !value.trim().is_empty() { value } else { label };
         if !caption.trim().is_empty() {
             let max_px = width.saturating_sub(12);
-            let scale: i32 = if width >= 140 { 2 } else { 1 };
+            let scale: i32 = if width >= 140 && caption.chars().count() <= 12 { 2 } else { 1 };
             let fitted_text = truncate_for_width(caption, max_px, scale);
             if !fitted_text.is_empty() {
                 paint_title(&mut canvas, &fitted_text);
@@ -914,6 +925,383 @@ pub fn render_art_zone(
     let img = image::load_from_memory(bytes).ok()?.to_rgba8();
     let canvas = paint_art_zone_canvas(&img, width, height, style, label, value, accent_hex);
     Some(encode_jpeg(&orient_for_panel(canvas, rotation), 88))
+}
+
+/// Data needed to render rich Now Playing or Up Next Queue frames across the touch strip.
+pub struct NowPlayingStripData<'a> {
+    pub mode: &'a str,
+    pub art_fit: &'a str,
+    pub playing: bool,
+    pub title: &'a str,
+    pub artist: &'a str,
+    pub album: &'a str,
+    pub source: &'a str,
+    pub position_sec: Option<u32>,
+    pub duration_sec: Option<u32>,
+    pub art: &'a [u8],
+    pub queue: &'a [crate::spotify::QueueTrack],
+    pub spotify_connected: bool,
+}
+
+fn extract_accent(img: &RgbaImage) -> [u8; 3] {
+    let (w, h) = img.dimensions();
+    if w == 0 || h == 0 {
+        return [53, 201, 139];
+    }
+    let step_x = (w / 12).max(1);
+    let step_y = (h / 12).max(1);
+    let mut best = [53u8, 201u8, 139u8];
+    let mut best_score = 0i32;
+    let mut y = 0;
+    while y < h {
+        let mut x = 0;
+        while x < w {
+            let p = img.get_pixel(x, y).0;
+            let max_c = p[0].max(p[1]).max(p[2]) as i32;
+            let min_c = p[0].min(p[1]).min(p[2]) as i32;
+            let sat = max_c - min_c;
+            let score = sat * 2 + (max_c - 60).clamp(0, 160);
+            if sat > 28 && max_c > 70 && score > best_score {
+                best_score = score;
+                best = [p[0].max(80), p[1].max(80), p[2].max(80)];
+            }
+            x += step_x;
+        }
+        y += step_y;
+    }
+    best
+}
+
+fn paint_ambient_card(width: u32, height: u32, accent: [u8; 3]) -> RgbImage {
+    let mut img = RgbImage::from_pixel(width, height, Rgb([13, 16, 24]));
+    let pad_x = 4u32.min(width / 10);
+    let pad_y = 4u32.min(height / 10);
+    let x0 = pad_x;
+    let x1 = width.saturating_sub(pad_x).max(x0 + 2);
+    let y0 = pad_y;
+    let y1 = height.saturating_sub(pad_y).max(y0 + 2);
+    let inner_h = y1.saturating_sub(y0).max(1) as f32;
+    for y in y0..y1 {
+        let t = 1.0 - ((y - y0) as f32 / inner_h);
+        let tint = 0.16 * t;
+        let bg_r = (18.0 + accent[0] as f32 * tint).min(255.0) as u8;
+        let bg_g = (22.0 + accent[1] as f32 * tint).min(255.0) as u8;
+        let bg_b = (33.0 + accent[2] as f32 * tint).min(255.0) as u8;
+        for x in x0..x1 {
+            let is_border = x == x0 || x + 1 == x1 || y == y0 || y + 1 == y1;
+            let color = if is_border {
+                [
+                    ((36u16 + accent[0] as u16 / 5).min(255)) as u8,
+                    ((42u16 + accent[1] as u16 / 5).min(255)) as u8,
+                    ((58u16 + accent[2] as u16 / 5).min(255)) as u8,
+                ]
+            } else {
+                [bg_r, bg_g, bg_b]
+            };
+            img.put_pixel(x, y, Rgb(color));
+        }
+    }
+    img
+}
+
+fn format_mmss(sec: u32) -> String {
+    let mins = sec / 60;
+    let rem = sec % 60;
+    format!("{mins}:{rem:02}")
+}
+
+fn draw_progress_bar(
+    img: &mut RgbImage,
+    x0: u32,
+    y0: u32,
+    w: u32,
+    h: u32,
+    pos: u32,
+    dur: u32,
+    accent: [u8; 3],
+) {
+    if w == 0 || h == 0 || dur == 0 {
+        return;
+    }
+    let ratio = (pos.min(dur) as f32 / dur as f32).clamp(0.0, 1.0);
+    let filled = x0 + (w as f32 * ratio).round() as u32;
+    let x1 = (x0 + w).min(img.width());
+    let y1 = (y0 + h).min(img.height());
+    for y in y0..y1 {
+        for x in x0..x1 {
+            img.put_pixel(x, y, Rgb(if x < filled { accent } else { [42, 48, 66] }));
+        }
+    }
+}
+
+fn wrap_two_lines(text: &str, max_px: u32, scale: i32) -> (String, Option<String>) {
+    let char_w = (6 * scale).max(1) as u32;
+    let max_chars = (max_px / char_w) as usize;
+    if max_chars == 0 {
+        return (String::new(), None);
+    }
+    let cleaned: String = text
+        .chars()
+        .filter(|ch| ch.is_ascii_alphanumeric() || " .'-&+:/()".contains(*ch))
+        .collect();
+    let trimmed = cleaned.trim();
+    if trimmed.chars().count() <= max_chars {
+        return (trimmed.to_string(), None);
+    }
+    let words: Vec<&str> = trimmed.split_whitespace().collect();
+    let mut line1 = String::new();
+    let mut idx = 0;
+    while idx < words.len() {
+        let candidate = if line1.is_empty() {
+            words[idx].to_string()
+        } else {
+            format!("{line1} {}", words[idx])
+        };
+        if candidate.chars().count() <= max_chars {
+            line1 = candidate;
+            idx += 1;
+        } else {
+            break;
+        }
+    }
+    if line1.is_empty() {
+        line1 = trimmed.chars().take(max_chars).collect();
+        let rest: String = trimmed.chars().skip(max_chars).collect();
+        let line2 = truncate_for_width(&rest, max_px, scale);
+        return (line1, if line2.is_empty() { None } else { Some(line2) });
+    }
+    let rest = words[idx..].join(" ");
+    let line2 = truncate_for_width(&rest, max_px, scale);
+    (line1, if line2.is_empty() { None } else { Some(line2) })
+}
+
+fn paint_queue_slot_card(
+    width: u32,
+    height: u32,
+    accent: [u8; 3],
+    header: &str,
+    track: Option<&crate::spotify::QueueTrack>,
+    empty_line1: &str,
+    empty_line2: &str,
+) -> RgbImage {
+    let mut canvas = paint_ambient_card(width, height, accent);
+    let cx = (width / 2) as i32;
+    draw_text_centered(&mut canvas, header, cx, 12, 1, Rgb(accent));
+
+    let Some(track) = track else {
+        let l1 = truncate_for_width(empty_line1, width.saturating_sub(18), 1);
+        let l2 = truncate_for_width(empty_line2, width.saturating_sub(18), 1);
+        draw_text_centered(&mut canvas, &l1, cx, (height / 2 - 6) as i32, 1, Rgb([215, 222, 238]));
+        if !l2.is_empty() {
+            draw_text_centered(&mut canvas, &l2, cx, (height / 2 + 10) as i32, 1, Rgb([148, 156, 179]));
+        }
+        return canvas;
+    };
+
+    let thumb_img = if !track.art_bytes.is_empty() {
+        image::load_from_memory(&track.art_bytes).ok().map(|i| i.to_rgba8())
+    } else {
+        None
+    };
+
+    if let Some(rgba) = thumb_img {
+        let thumb_size = height.saturating_sub(42).min(width / 3).max(28);
+        let tx = 10u32;
+        let ty = 28u32 + height.saturating_sub(36).saturating_sub(thumb_size) / 2;
+        let fitted = fit_onto(&rgba, thumb_size, thumb_size, "stretch", [20, 25, 36]);
+        blit_rgb(&mut canvas, tx, ty, &fitted);
+
+        let text_left = tx + thumb_size + 6;
+        let text_right = width.saturating_sub(8);
+        let text_w = text_right.saturating_sub(text_left);
+        let text_cx = ((text_left + text_right) / 2) as i32;
+        let (t1, t2) = wrap_two_lines(&track.title, text_w, 1);
+        draw_text_centered(&mut canvas, &t1, text_cx, 34, 1, Rgb([244, 245, 250]));
+        if let Some(t2) = t2 {
+            draw_text_centered(&mut canvas, &t2, text_cx, 48, 1, Rgb([244, 245, 250]));
+            let art = truncate_for_width(&track.artist, text_w, 1);
+            if !art.is_empty() {
+                draw_text_centered(&mut canvas, &art, text_cx, 66, 1, Rgb([158, 168, 192]));
+            }
+        } else {
+            let art = truncate_for_width(&track.artist, text_w, 1);
+            if !art.is_empty() {
+                draw_text_centered(&mut canvas, &art, text_cx, 54, 1, Rgb([158, 168, 192]));
+            }
+        }
+    } else {
+        let text_w = width.saturating_sub(20);
+        let (t1, t2) = wrap_two_lines(&track.title, text_w, 1);
+        draw_text_centered(&mut canvas, &t1, cx, 36, 1, Rgb([244, 245, 250]));
+        if let Some(t2) = t2 {
+            draw_text_centered(&mut canvas, &t2, cx, 50, 1, Rgb([244, 245, 250]));
+        }
+        let art = truncate_for_width(&track.artist, text_w, 1);
+        if !art.is_empty() {
+            draw_text_centered(&mut canvas, &art, cx, 72, 1, Rgb([158, 168, 192]));
+        }
+    }
+    canvas
+}
+
+/// Renders one `out_width × out_height` window of the full-strip Now Playing or Queue display.
+/// Each of the 4 AKP05E windows is composed intentionally so album art is never cropped into a
+/// thin sliver and text never splits across physical bezel gaps.
+pub fn render_now_playing_strip_window(
+    data: &NowPlayingStripData<'_>,
+    window_index: u32,
+    window_count: u32,
+    out_width: u32,
+    out_height: u32,
+    rotation: u16,
+) -> Option<Vec<u8>> {
+    if out_width == 0 || out_height == 0 {
+        return None;
+    }
+    let decoded_art = if !data.art.is_empty() {
+        image::load_from_memory(data.art).ok().map(|i| i.to_rgba8())
+    } else {
+        None
+    };
+    let accent = decoded_art
+        .as_ref()
+        .map(extract_accent)
+        .unwrap_or([53, 201, 139]);
+    let status_color = if data.playing { accent } else { [244, 184, 96] };
+    let status_text = if data.playing { "NOW PLAYING" } else { "PAUSED" };
+    let fit_mode = if data.art_fit == "contain" { "contain" } else { "stretch" };
+    let idx = window_index.min(window_count.saturating_sub(1));
+
+    let canvas = if data.mode == "queue" {
+        match idx {
+            0 => {
+                // Window 0: Current track album art + NOW PLAYING + title + bottom progress bar
+                let mut c = if let Some(rgba) = &decoded_art {
+                    fit_onto(rgba, out_width, out_height, fit_mode, [13, 16, 24])
+                } else {
+                    paint_ambient_card(out_width, out_height, accent)
+                };
+                // Darken top pill area slightly for NOW PLAYING label
+                for y in 0..18.min(out_height) {
+                    for x in 0..out_width {
+                        let p = c.get_pixel(x, y).0;
+                        c.put_pixel(x, y, Rgb([p[0] / 3, p[1] / 3, p[2] / 3]));
+                    }
+                }
+                draw_text_centered(&mut c, status_text, (out_width / 2) as i32, 5, 1, Rgb(status_color));
+                let title_str = truncate_for_width(data.title, out_width.saturating_sub(12), 1);
+                if !title_str.is_empty() {
+                    paint_title(&mut c, &title_str);
+                }
+                if let (Some(pos), Some(dur)) = (data.position_sec, data.duration_sec) {
+                    draw_progress_bar(&mut c, 0, out_height.saturating_sub(4), out_width, 4, pos, dur, status_color);
+                }
+                c
+            }
+            slot => {
+                let q_idx = (slot - 1) as usize;
+                let header = match slot {
+                    1 => "UP NEXT",
+                    2 => "NEXT 2",
+                    _ => "NEXT 3",
+                };
+                let (e1, e2) = if !data.spotify_connected && slot == 1 {
+                    ("CONNECT SPOTIFY", "IN SETTINGS")
+                } else if slot == 1 {
+                    ("QUEUE EMPTY", "PLAY ON SPOTIFY")
+                } else {
+                    ("--", "")
+                };
+                paint_queue_slot_card(out_width, out_height, accent, header, data.queue.get(q_idx), e1, e2)
+            }
+        }
+    } else {
+        // Default "now_playing" full-strip player layout across 4 windows
+        match idx {
+            0 => {
+                // Window 0: Full album art stretched/fitted cleanly edge-to-edge
+                if let Some(rgba) = &decoded_art {
+                    fit_onto(rgba, out_width, out_height, fit_mode, [13, 16, 24])
+                } else {
+                    let mut c = paint_ambient_card(out_width, out_height, accent);
+                    draw_text_centered(&mut c, status_text, (out_width / 2) as i32, (out_height / 2 - 4) as i32, 1, Rgb(status_color));
+                    c
+                }
+            }
+            1 => {
+                // Window 1: NOW PLAYING badge + Song Title (wrapped up to 2 lines) + Artist
+                let mut c = paint_ambient_card(out_width, out_height, accent);
+                let cx = (out_width / 2) as i32;
+                let text_w = out_width.saturating_sub(18);
+                draw_text_centered(&mut c, status_text, cx, 12, 1, Rgb(status_color));
+                let title_scale = if data.title.chars().count() <= 12 { 2 } else { 1 };
+                let (l1, l2) = wrap_two_lines(data.title, text_w, title_scale);
+                if title_scale == 2 {
+                    draw_text_centered(&mut c, &l1, cx, 34, 2, Rgb([244, 245, 250]));
+                } else {
+                    draw_text_centered(&mut c, &l1, cx, 34, 1, Rgb([244, 245, 250]));
+                    if let Some(l2) = l2 {
+                        draw_text_centered(&mut c, &l2, cx, 48, 1, Rgb([244, 245, 250]));
+                    }
+                }
+                let artist_str = truncate_for_width(data.artist, text_w, 1);
+                if !artist_str.is_empty() {
+                    draw_text_centered(&mut c, &artist_str, cx, 74, 1, Rgb([168, 178, 202]));
+                }
+                c
+            }
+            2 => {
+                // Window 2: Album / Source + live progress bar + elapsed/total time
+                let mut c = paint_ambient_card(out_width, out_height, accent);
+                let cx = (out_width / 2) as i32;
+                let text_w = out_width.saturating_sub(20);
+                let top = if !data.album.trim().is_empty() {
+                    data.album
+                } else if !data.source.trim().is_empty() {
+                    data.source
+                } else {
+                    "PLAYBACK"
+                };
+                let top_str = truncate_for_width(top, text_w, 1);
+                draw_text_centered(&mut c, &top_str, cx, 14, 1, Rgb([158, 168, 192]));
+                if let (Some(pos), Some(dur)) = (data.position_sec, data.duration_sec) {
+                    draw_progress_bar(&mut c, 14, 48, out_width.saturating_sub(28), 8, pos, dur, status_color);
+                    let time_str = format!("{} / {}", format_mmss(pos), format_mmss(dur));
+                    draw_text_centered(&mut c, &time_str, cx, 70, 1, Rgb([235, 240, 250]));
+                } else {
+                    let src = truncate_for_width(
+                        if data.source.is_empty() { status_text } else { data.source },
+                        text_w,
+                        2,
+                    );
+                    draw_text_centered(&mut c, &src, cx, 46, 2, Rgb(status_color));
+                }
+                c
+            }
+            _ => {
+                // Window 3: Up Next #1 if Spotify queue has a track, else Player & status card
+                if let Some(next_track) = data.queue.first() {
+                    paint_queue_slot_card(out_width, out_height, accent, "UP NEXT", Some(next_track), "", "")
+                } else {
+                    let mut c = paint_ambient_card(out_width, out_height, accent);
+                    let cx = (out_width / 2) as i32;
+                    let text_w = out_width.saturating_sub(18);
+                    let src = if data.source.is_empty() { "MEDIA" } else { data.source };
+                    draw_text_centered(&mut c, "PLAYER", cx, 14, 1, Rgb([148, 156, 179]));
+                    draw_text_centered(&mut c, &truncate_for_width(src, text_w, 2), cx, 38, 2, Rgb(status_color));
+                    let hint = if data.spotify_connected {
+                        "QUEUE EMPTY"
+                    } else {
+                        "SPOTIFY QUEUE OFF"
+                    };
+                    draw_text_centered(&mut c, &truncate_for_width(hint, text_w, 1), cx, 76, 1, Rgb([138, 146, 170]));
+                    c
+                }
+            }
+        }
+    };
+
+    Some(encode_jpeg(&orient_for_panel(canvas, rotation), 90))
 }
 
 /// Renders one window slice of a full-strip Now Playing album art backdrop.

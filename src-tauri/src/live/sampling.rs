@@ -113,7 +113,7 @@ pub(crate) fn page_face_needs(page: &ProfilePage) -> FaceNeeds {
     for zone in &page.touch_zones {
         note_face_action(&mut needs, zone.display_source());
     }
-    if page.strip_now_playing && page.strip_media.is_none() {
+    if !page.effective_strip_mode().is_empty() && page.strip_media.is_none() {
         needs.media = true;
     }
     for encoder in &page.encoders {
@@ -126,11 +126,21 @@ pub(crate) fn page_face_needs(page: &ProfilePage) -> FaceNeeds {
 
 fn read_face(previous: &DeckFaceState, needs_apps: bool, needs_foreground: bool, face_needs: FaceNeeds) -> DeckFaceState {
     let _timing = performance::timer(performance::Stage::Media);
-    let (playing, title) = if face_needs.media {
-        read_media_face()
+    let media_info = if face_needs.media {
+        crate::actions::read_media_face_info()
     } else {
-        (previous.media_playing, previous.media_title.clone())
+        crate::actions::MediaFaceInfo {
+            playing: previous.media_playing,
+            title: previous.media_title.clone(),
+            artist: previous.media_artist.clone(),
+            album: previous.media_album.clone(),
+            source_app: previous.media_source.clone(),
+            position_sec: previous.media_position_sec,
+            duration_sec: previous.media_duration_sec,
+        }
     };
+    let playing = media_info.playing;
+    let title = media_info.title;
     let (mic_muted, speaker_muted, volume_percent) = if face_needs.audio {
         let audio = read_audio_face();
         (audio.mic_muted, audio.speaker_muted, audio.volume_percent)
@@ -164,11 +174,25 @@ fn read_face(previous: &DeckFaceState, needs_apps: bool, needs_foreground: bool,
     } else {
         (Vec::new(), None)
     };
+    let media_queue = if !face_needs.media {
+        previous.media_queue.clone()
+    } else if playing.is_some() {
+        let track_key = format!("{title}|{}", media_info.artist);
+        crate::spotify::fetch_queue_cached(&track_key)
+    } else {
+        Vec::new()
+    };
     DeckFaceState {
         timers: crate::countdown::snapshot(),
         batteries: if face_needs.batteries { crate::battery::snapshot() } else { Default::default() },
         media_playing: playing,
         media_title: title,
+        media_artist: media_info.artist,
+        media_album: media_info.album,
+        media_source: media_info.source_app,
+        media_position_sec: media_info.position_sec,
+        media_duration_sec: media_info.duration_sec,
+        media_queue,
         mic_muted,
         speaker_muted,
         volume_percent,
@@ -376,21 +400,35 @@ fn render_face_frames(dev: &DeviceDescriptor, page: &ProfilePage, face: &DeckFac
         });
     }
     if device_uses_akp05e_face(&dev) && !strip_covers_zones {
-        if page.strip_now_playing && !face.media_art.is_empty() {
+        let strip_mode = page.effective_strip_mode();
+        if !strip_mode.is_empty()
+            && (face.media_playing.is_some() || !face.media_art.is_empty() || !face.media_queue.is_empty())
+        {
             if let Some(ts_caps) = &dev.touch_strip {
                 let windows = ts_caps.zones.clamp(1, 4) as usize;
-                let title = strip_now_playing_title(face);
+                let title = strip_now_playing_title(face).unwrap_or_default();
+                let data = crate::media::NowPlayingStripData {
+                    mode: strip_mode,
+                    art_fit: page.effective_strip_art_fit(),
+                    playing: face.media_playing == Some(true),
+                    title: &title,
+                    artist: &face.media_artist,
+                    album: &face.media_album,
+                    source: &face.media_source,
+                    position_sec: face.media_position_sec,
+                    duration_sec: face.media_duration_sec,
+                    art: &face.media_art,
+                    queue: &face.media_queue,
+                    spotify_connected: crate::spotify::is_connected(),
+                };
                 for i in 0..windows {
-                    if let Some(jpeg) = crate::media::render_art_strip_window(
-                        &face.media_art,
-                        ts_caps.pixel_width,
-                        ts_caps.pixel_height,
+                    if let Some(jpeg) = crate::media::render_now_playing_strip_window(
+                        &data,
                         i as u32,
                         windows as u32,
                         AKP05E_TOUCH_WINDOW_W,
                         AKP05E_TOUCH_WINDOW_H,
                         dev.keys.rotation,
-                        title.as_deref(),
                     ) {
                         bursts.push(RenderedFaceFrame {
                             slot: format!("touch-zone-{i}"),
@@ -413,7 +451,7 @@ fn render_face_frames(dev: &DeviceDescriptor, page: &ProfilePage, face: &DeckFac
             if value == zone.value_text
                 && art.is_none()
                 && !is_media_zone
-                && !page.strip_now_playing
+                && strip_mode.is_empty()
                 && zone.widget.is_none()
                 && !zone.display_source().starts_with("battery.")
             {
@@ -552,16 +590,44 @@ mod widget_render_tests {
         let mut face = DeckFaceState::default();
         face.media_playing = Some(true);
         face.media_title = "Midnight City".into();
+        face.media_artist = "M83".into();
+        face.media_album = "Hurry Up".into();
+        face.media_source = "Spotify".into();
+        face.media_position_sec = Some(84);
+        face.media_duration_sec = Some(243);
         face.media_art = png.clone();
+        face.media_queue = vec![
+            crate::spotify::QueueTrack {
+                title: "Wait".into(),
+                artist: "M83".into(),
+                art_data_url: Some(preview.clone()),
+                art_bytes: png.clone(),
+            },
+            crate::spotify::QueueTrack {
+                title: "Outro".into(),
+                artist: "M83".into(),
+                art_data_url: None,
+                art_bytes: Vec::new(),
+            },
+        ];
 
         let (_, _, strip_job) = plan_screens(&dev, &page, &face);
         let strip_job = strip_job.expect("strip_now_playing should plan a StripJob when art is present");
         assert!(strip_job.media_id.is_none());
-        assert_eq!(strip_job.art.as_deref(), Some(png.as_slice()));
-        assert_eq!(strip_job.title.as_deref(), Some("Midnight City"));
+        let np = strip_job.now_playing.expect("now_playing payload should be populated");
+        assert_eq!(np.mode, "now_playing");
+        assert_eq!(np.art.as_slice(), png.as_slice());
+        assert_eq!(np.title, "Midnight City");
+        assert_eq!(np.artist, "M83");
+        assert_eq!(np.queue.len(), 2);
 
         let playing_frames = render_face_frames(&dev, &page, &face);
-        assert_eq!(playing_frames.len(), 4, "all 4 touch windows should receive sliced album art");
+        assert_eq!(playing_frames.len(), 4, "all 4 touch windows should receive Now Playing frames");
+
+        page.strip_mode = "queue".into();
+        let queue_frames = render_face_frames(&dev, &page, &face);
+        assert_eq!(queue_frames.len(), 4, "all 4 touch windows should render in queue mode");
+        assert_ne!(playing_frames[1].jpeg, queue_frames[1].jpeg, "queue mode window 1 shows Up Next instead of track info");
 
         let stopped_frames = render_face_frames(&dev, &page, &DeckFaceState::default());
         assert_eq!(stopped_frames.len(), page.touch_zones.len(), "stopping playback must restore zone cards");
