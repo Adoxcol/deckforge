@@ -1,5 +1,5 @@
 import React from "react";
-import { TOUCH_WIDGETS, independentTouchPatch, selectTouchWidget, supportsLevel, touchWidget, widgetDefinition } from "../lib/touchWidgets";
+import { TOUCH_WIDGETS, independentTouchPatch, selectTouchWidget, supportsArt, supportsLevel, touchWidget, widgetDefinition } from "../lib/touchWidgets";
 import type { DeckFaceState, TouchZoneConfig } from "../types/deckforge";
 import { TouchWidgetFace } from "./TouchWidgetFace";
 import { DeckIcon } from "./DeckIcon";
@@ -38,7 +38,7 @@ export function TouchWidgetInspector({ zone, face, onChange, mediaControls, tapC
         {!zone.widget && <p>This saved zone follows its existing action. Choosing a widget separates the content from the tap action.</p>}
       </>}
       {tab === "Appearance" && <>
-        {definition.id !== "image" && <fieldset><legend>Display style</legend><div className="touch-style-options">{["card", "minimal", ...(supportsLevel(widget.source) ? ["bar"] : [])].map(style => <button key={style} aria-pressed={widget.style === style} onClick={() => setWidget({ style: style as typeof widget.style })}><span className={`touch-style-sample touch-style-${style}`} /><span>{style === "bar" ? "Level bar" : style === "card" ? "Card" : "Minimal"}</span></button>)}</div></fieldset>}
+        {definition.id !== "image" && <fieldset><legend>Display style</legend><div className="touch-style-options">{["card", ...(supportsArt(widget.source) ? ["cover"] : []), "minimal", ...(supportsLevel(widget.source) ? ["bar"] : [])].map(style => <button key={style} aria-pressed={widget.style === style} onClick={() => setWidget({ style: style as typeof widget.style })}><span className={`touch-style-sample touch-style-${style}`} /><span>{style === "bar" ? "Level bar" : style === "cover" ? "Full cover" : style === "card" ? "Card" : "Minimal"}</span></button>)}</div></fieldset>}
         <fieldset><legend>Accent color</legend><div className="touch-color-options">{["#35C98B", "#56B9F2", "#8B5CF6", "#F4B860", "#F16B79", "#FFFFFF"].map(color => <button key={color} aria-label={`Accent ${color}`} aria-pressed={zone.accentColor.toUpperCase() === color} style={{ backgroundColor: color }} onClick={() => onChange({ accentColor: color })} />)}<input type="color" aria-label="Custom accent color" value={zone.accentColor} onChange={e => onChange({ accentColor: e.target.value })} /></div></fieldset>
       </>}
       {tab === "Touch" && <><p>Choose what happens when you tap this zone. Its displayed content stays the same.</p>{tapControls}

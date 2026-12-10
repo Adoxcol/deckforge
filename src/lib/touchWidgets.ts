@@ -32,8 +32,13 @@ export function independentTouchPatch(zone: TouchZoneConfig): Partial<TouchZoneC
 export function selectTouchWidget(zone: TouchZoneConfig, source: string): Partial<TouchZoneConfig> {
   const spec = TOUCH_WIDGETS.flatMap(w => [...w.sources]).find(s => s.id === source);
   const old = touchWidget(zone);
+  const nextStyle =
+    (old.style === "bar" && !supportsLevel(source)) ||
+    (old.style === "cover" && !supportsArt(source))
+      ? "card"
+      : old.style;
   return {
-    widget: { source, param: "", style: old.style === "bar" && !supportsLevel(source) ? "card" : old.style },
+    widget: { source, param: "", style: nextStyle },
     label: spec?.label ?? zone.label,
     valueText: source === "text" ? zone.valueText : source === "image" ? "Add artwork" : "Unavailable",
     ...(source !== "image" ? { media: null } : {}),
@@ -55,4 +60,8 @@ export function touchLevel(zone: TouchZoneConfig, face: DeckFaceState | null): n
 
 export function supportsLevel(source: string) {
   return ["battery.mouse", "battery.headset", "sys.cpu", "sys.ram", "audio.volume_mute"].includes(source);
+}
+
+export function supportsArt(source: string) {
+  return source === "media.now_playing" || source === "media.play_pause";
 }

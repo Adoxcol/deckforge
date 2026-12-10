@@ -129,6 +129,8 @@ pub struct ProfilePage {
     pub encoders: Vec<EncoderConfig>,
     #[serde(default)]
     pub strip_media: Option<ScreenMediaConfig>,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub strip_now_playing: bool,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub knob_led_effect: String,
 }
@@ -425,6 +427,7 @@ fn make_page(id: &str, name: &str, keys: Vec<KeyConfig>, zones: Vec<TouchZoneCon
         touch_zones: zones,
         encoders: default_encoders(),
         strip_media: None,
+        strip_now_playing: false,
         knob_led_effect: String::new(),
     }
 }
@@ -590,6 +593,7 @@ pub fn default_profiles() -> Vec<Profile> {
         touch_zones: default_touch_zones(),
         encoders: default_encoders(),
         strip_media: None,
+        strip_now_playing: false,
         knob_led_effect: String::new(),
     };
     let game = game_page();
@@ -1013,6 +1017,7 @@ pub fn parse_all_legacy_sdprofiles() -> Vec<Profile> {
                 touch_zones: default_touch_zones(),
                 encoders: default_encoders(),
                 strip_media: None,
+                strip_now_playing: false,
                 knob_led_effect: String::new(),
             }],
             last_modified_ms: now_ms(),

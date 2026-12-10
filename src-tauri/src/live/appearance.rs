@@ -178,6 +178,31 @@ pub(crate) fn styled_zone_value(zone: &TouchZoneConfig, face: &DeckFaceState) ->
     }
 }
 
+/// Album art for a now-playing touch zone, unless the zone uses custom media or the minimal text style.
+pub(crate) fn zone_art<'a>(zone: &TouchZoneConfig, face: &'a DeckFaceState) -> Option<&'a [u8]> {
+    if zone.media.is_none()
+        && zone.display_style() != "minimal"
+        && matches!(zone.display_source(), "media.now_playing" | "media.play_pause")
+        && !face.media_art.is_empty()
+    {
+        Some(face.media_art.as_slice())
+    } else {
+        None
+    }
+}
+
+pub(crate) fn strip_now_playing_title(face: &DeckFaceState) -> Option<String> {
+    if !face.media_title.trim().is_empty() {
+        Some(face.media_title.trim().to_string())
+    } else if face.media_playing == Some(true) {
+        Some("Playing".to_string())
+    } else if face.media_playing == Some(false) {
+        Some("Paused".to_string())
+    } else {
+        None
+    }
+}
+
 pub(crate) fn zone_level(zone: &TouchZoneConfig, face: &DeckFaceState) -> Option<u8> {
     if zone.media.is_some() { return None; }
     match zone.display_source() {
@@ -224,17 +249,33 @@ pub(crate) fn plan_screens(dev: &DeviceDescriptor, page: &ProfilePage, face: &De
             value_text: styled_zone_value(zone, face),
             accent: zone.accent_color.clone(),
             media_id: zone.media.as_ref().map(|m| m.media_id.clone()),
+            art: zone_art(zone, face).map(|bytes| bytes.to_vec()),
             fit: zone.media.as_ref().map(|m| m.fit.clone()).unwrap_or_else(|| "cover".into()),
             speed: zone.media.as_ref().map(|m| m.speed).unwrap_or(1.0),
             loop_playback: zone.media.as_ref().map(|m| m.loop_playback).unwrap_or(true),
         })
         .collect();
-    let strip = page.strip_media.as_ref().map(|m| StripJob {
-        media_id: m.media_id.clone(),
-        fit: m.fit.clone(),
-        speed: m.speed,
-        loop_playback: m.loop_playback,
-    });
+    let strip = if let Some(m) = page.strip_media.as_ref() {
+        Some(StripJob {
+            media_id: Some(m.media_id.clone()),
+            art: None,
+            title: None,
+            fit: m.fit.clone(),
+            speed: m.speed,
+            loop_playback: m.loop_playback,
+        })
+    } else if page.strip_now_playing && !face.media_art.is_empty() {
+        Some(StripJob {
+            media_id: None,
+            art: Some(face.media_art.clone()),
+            title: strip_now_playing_title(face),
+            fit: "cover".into(),
+            speed: 1.0,
+            loop_playback: false,
+        })
+    } else {
+        None
+    };
     (jobs, zones, strip)
 }
 #[derive(Debug, Clone, PartialEq, Eq)]

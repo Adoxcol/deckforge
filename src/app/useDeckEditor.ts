@@ -1170,6 +1170,25 @@ export function useDeckEditor() {
     triggerToast(`Applied ${label} knob LED palette`, "info");
   };
 
+  const handleStripNowPlayingChange = (enabled: boolean) => {
+    if (!activeProfile || !activePage) return;
+    pushUndoSnapshot();
+    const stored = enabled ? true : undefined;
+    setProfiles((prev) =>
+      prev.map((prof) =>
+        prof.id !== activeProfile.id
+          ? prof
+          : {
+              ...prof,
+              lastModifiedMs: Date.now(),
+              pages: prof.pages.map((pg, pIdx) =>
+                pIdx !== selectedPageIdx ? pg : { ...pg, stripNowPlaying: stored }
+              ),
+            }
+      )
+    );
+  };
+
   const handleKnobLedEffectChange = async (effect: KnobLedEffect) => {
     if (!activeProfile || !activePage || !activeDevice) return;
     lastKnobUndoRef.current = null;
@@ -1631,6 +1650,7 @@ export function useDeckEditor() {
     handleResetKnobLeds,
     handleApplyKnobLedPalette,
     handleKnobLedEffectChange,
+    handleStripNowPlayingChange,
     handleApplyKnobLedsToAllPages,
     ledBrightness,
     ledFollowSleep,

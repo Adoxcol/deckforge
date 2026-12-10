@@ -55,6 +55,8 @@ pub struct ZonePaint<'a> {
     pub value: &'a str,
     pub accent: &'a str,
     pub media_id: Option<&'a str>,
+    pub art: Option<&'a [u8]>,
+    pub style: &'a str,
     pub fit: &'a str,
     pub speed: f32,
     pub loop_playback: bool,
@@ -443,6 +445,14 @@ fn paint_strip_frame(
                 let fitted = fit_onto(frame, inner_w, inner_h, zone.fit, [20, 25, 36]);
                 blit_rgb(&mut img, zx0 + 1, zy0 + 1, &fitted);
             }
+        } else if let Some(art_bytes) = zone.art {
+            if let Ok(decoded) = image::load_from_memory(art_bytes) {
+                let rgba = decoded.to_rgba8();
+                let inner_w = zx1.saturating_sub(zx0).saturating_sub(2).max(1);
+                let inner_h = zy1.saturating_sub(zy0).saturating_sub(2).max(1);
+                let rendered = paint_art_zone_canvas(&rgba, inner_w, inner_h, zone.style, zone.label, zone.value, zone.accent);
+                blit_rgb(&mut img, zx0 + 1, zy0 + 1, &rendered);
+            }
         } else {
             for y in zy0..zy1 {
                 for x in zx0..zx1 {
@@ -750,6 +760,15 @@ fn preview_data_url(frame: &RgbaImage) -> String {
     format!("data:image/jpeg;base64,{}", STANDARD.encode(jpeg))
 }
 
+/// Compact JPEG data URL for displaying live album art inside the desktop editor.
+pub fn art_preview_data_url(bytes: &[u8]) -> Option<String> {
+    if bytes.is_empty() {
+        return None;
+    }
+    let img = image::load_from_memory(bytes).ok()?.to_rgba8();
+    Some(preview_data_url(&img))
+}
+
 /// A key image from album art bytes, with an optional title bar. None when the bytes are not an image.
 pub fn render_art_key(bytes: &[u8], width: u32, height: u32, rotation: u16, title: Option<&str>) -> Option<Vec<u8>> {
     if bytes.is_empty() || width == 0 || height == 0 {
@@ -763,6 +782,203 @@ pub fn render_art_key(bytes: &[u8], width: u32, height: u32, rotation: u16, titl
         }
     }
     Some(encode_jpeg(&orient_for_panel(canvas, rotation), 90))
+}
+
+fn truncate_for_width(text: &str, max_px: u32, scale: i32) -> String {
+    let char_w = (6 * scale).max(1) as u32;
+    let max_chars = (max_px / char_w) as usize;
+    if max_chars == 0 {
+        return String::new();
+    }
+    let cleaned: String = text
+        .chars()
+        .filter(|ch| ch.is_ascii_alphanumeric() || " .'-&+:".contains(*ch))
+        .collect();
+    let trimmed = cleaned.trim();
+    if trimmed.chars().count() <= max_chars {
+        trimmed.to_string()
+    } else if max_chars > 2 {
+        let mut s: String = trimmed.chars().take(max_chars - 1).collect();
+        s.push('.');
+        s
+    } else {
+        trimmed.chars().take(max_chars).collect()
+    }
+}
+
+fn paint_art_zone_canvas(
+    img: &RgbaImage,
+    width: u32,
+    height: u32,
+    style: &str,
+    label: &str,
+    value: &str,
+    accent_hex: &str,
+) -> RgbImage {
+    if style == "cover" {
+        let mut canvas = fit_onto(img, width, height, "cover", [13, 16, 24]);
+        let caption = if !value.trim().is_empty() { value } else { label };
+        if !caption.trim().is_empty() {
+            let max_px = width.saturating_sub(12);
+            let scale: i32 = if width >= 140 { 2 } else { 1 };
+            let fitted_text = truncate_for_width(caption, max_px, scale);
+            if !fitted_text.is_empty() {
+                paint_title(&mut canvas, &fitted_text);
+            }
+        }
+        return canvas;
+    }
+
+    // "card" layout: square album art thumbnail on the left, label + track title on the right.
+    let bg = [13u8, 16u8, 24u8];
+    let card_bg = [20u8, 25u8, 36u8];
+    let card_border = [38u8, 45u8, 64u8];
+    let mut canvas = RgbImage::from_pixel(width, height, Rgb(bg));
+    let pad_x = 8u32.min(width / 8);
+    let pad_y = 10u32.min(height / 8);
+    let zx0 = pad_x;
+    let zx1 = width.saturating_sub(pad_x).max(zx0 + 2);
+    let zy0 = pad_y;
+    let zy1 = height.saturating_sub(pad_y).max(zy0 + 2);
+    for y in zy0..zy1 {
+        for x in zx0..zx1 {
+            let is_border = x == zx0 || x + 1 == zx1 || y == zy0 || y + 1 == zy1;
+            canvas.put_pixel(x, y, Rgb(if is_border { card_border } else { card_bg }));
+        }
+    }
+
+    let inner_w = zx1.saturating_sub(zx0).saturating_sub(2);
+    let inner_h = zy1.saturating_sub(zy0).saturating_sub(2);
+    let thumb_margin = 6u32.min(inner_h / 6);
+    let thumb_size = inner_h
+        .saturating_sub(thumb_margin * 2)
+        .min(inner_w / 2)
+        .max(12);
+    let tx = zx0 + 1 + thumb_margin;
+    let ty = zy0 + 1 + inner_h.saturating_sub(thumb_size) / 2;
+    let thumb = fit_onto(img, thumb_size, thumb_size, "cover", card_bg);
+    blit_rgb(&mut canvas, tx, ty, &thumb);
+
+    let text_left = tx + thumb_size + 6;
+    let text_right = zx1.saturating_sub(4);
+    if text_right > text_left + 12 {
+        let text_w = text_right - text_left;
+        let text_cx = ((text_left + text_right) / 2) as i32;
+        let accent = parse_hex_color(accent_hex, [139, 92, 246]);
+        let label_scale = 1;
+        let value_scale = if text_w >= 84 { 2 } else { 1 };
+        let label_str = truncate_for_width(label, text_w, label_scale);
+        let value_str = truncate_for_width(value, text_w, value_scale);
+        if !label_str.is_empty() {
+            draw_text_centered(
+                &mut canvas,
+                &label_str,
+                text_cx,
+                (zy0 + inner_h / 4) as i32,
+                label_scale,
+                Rgb([148, 156, 179]),
+            );
+        }
+        if !value_str.is_empty() {
+            draw_text_centered(
+                &mut canvas,
+                &value_str,
+                text_cx,
+                (zy0 + inner_h / 2) as i32,
+                value_scale,
+                Rgb([
+                    accent[0].saturating_add(30),
+                    accent[1].saturating_add(30),
+                    accent[2].saturating_add(30),
+                ]),
+            );
+        }
+    }
+    canvas
+}
+
+/// Renders a touch zone with live album art in either `"cover"` (full-bleed) or `"card"` (thumbnail + text) style.
+pub fn render_art_zone(
+    bytes: &[u8],
+    width: u32,
+    height: u32,
+    rotation: u16,
+    style: &str,
+    label: &str,
+    value: &str,
+    accent_hex: &str,
+) -> Option<Vec<u8>> {
+    if bytes.is_empty() || width == 0 || height == 0 {
+        return None;
+    }
+    let img = image::load_from_memory(bytes).ok()?.to_rgba8();
+    let canvas = paint_art_zone_canvas(&img, width, height, style, label, value, accent_hex);
+    Some(encode_jpeg(&orient_for_panel(canvas, rotation), 88))
+}
+
+/// Renders one window slice of a full-strip Now Playing album art backdrop.
+pub fn render_art_strip_window(
+    bytes: &[u8],
+    strip_width: u32,
+    strip_height: u32,
+    window_index: u32,
+    window_count: u32,
+    out_width: u32,
+    out_height: u32,
+    rotation: u16,
+    title: Option<&str>,
+) -> Option<Vec<u8>> {
+    if bytes.is_empty()
+        || strip_width == 0
+        || strip_height == 0
+        || out_width == 0
+        || out_height == 0
+    {
+        return None;
+    }
+    let img = image::load_from_memory(bytes).ok()?.to_rgba8();
+    let mut strip = fit_onto(&img, strip_width, strip_height, "cover", [13, 16, 24]);
+    if let Some(text) = title {
+        let fitted = truncate_for_width(text, strip_width.saturating_sub(24), if strip_width >= 140 { 2 } else { 1 });
+        if !fitted.is_empty() {
+            paint_title(&mut strip, &fitted);
+        }
+    }
+    let windows = window_count.max(1);
+    let index = window_index.min(windows - 1);
+    let slice_w = (strip_width / windows).max(1);
+    let x = (index * slice_w).min(strip_width.saturating_sub(1));
+    let w = slice_w.min(strip_width.saturating_sub(x)).max(1);
+    let h = strip_height.min(strip.height()).max(1);
+    let cropped = image::imageops::crop_imm(&strip, x, 0, w, h).to_image();
+    let rgba = RgbaImage::from_fn(cropped.width(), cropped.height(), |px, py| {
+        let p = cropped.get_pixel(px, py);
+        image::Rgba([p[0], p[1], p[2], 255])
+    });
+    let window = fit_onto(&rgba, out_width, out_height, "cover", [13, 16, 24]);
+    Some(encode_jpeg(&orient_for_panel(window, rotation), 88))
+}
+
+/// Renders a full-strip Now Playing album art backdrop for single-image touch strips.
+pub fn render_art_strip(
+    bytes: &[u8],
+    width: u32,
+    height: u32,
+    rotation: u16,
+    title: Option<&str>,
+) -> Option<Vec<u8>> {
+    if bytes.is_empty() || width == 0 || height == 0 {
+        return None;
+    }
+    let img = image::load_from_memory(bytes).ok()?.to_rgba8();
+    let mut strip = fit_onto(&img, width, height, "cover", [13, 16, 24]);
+    if let Some(text) = title {
+        let fitted = truncate_for_width(text, width.saturating_sub(24), if width >= 140 { 2 } else { 1 });
+        if !fitted.is_empty() {
+            paint_title(&mut strip, &fitted);
+        }
+    }
+    Some(encode_jpeg(&orient_for_panel(strip, rotation), 88))
 }
 
 fn encode_jpeg(img: &RgbImage, quality: u8) -> Vec<u8> {

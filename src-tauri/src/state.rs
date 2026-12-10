@@ -49,6 +49,9 @@ pub struct DeckFaceState {
     /// Album art of what is playing, as the image bytes Windows hands out.
     #[serde(skip)]
     pub media_art: Vec<u8>,
+    /// Compact JPEG data URL of the current album art for the editor live preview.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub media_art_data_url: Option<String>,
     /// Keys on the applied page that are currently latched on.
     #[serde(default)]
     pub latched_keys: Vec<u8>,

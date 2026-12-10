@@ -29,7 +29,7 @@ pub fn sync_keys_to_hardware(
     let zones: Vec<_> = touch_zones.iter().map(|(label, value, accent)| ZoneJob {
         style: "card".into(), level: None,
         label: label.clone(), value_text: value.clone(), accent: accent.clone(),
-        media_id: None, fit: "cover".into(), speed: 1.0, loop_playback: false,
+        media_id: None, art: None, fit: "cover".into(), speed: 1.0, loop_playback: false,
     }).collect();
     let mut outcome = publish_screens(dev, &keys, &zones, None, &MediaStore::default(), frame_cache, diagnostics);
     let started = Instant::now();
@@ -71,6 +71,7 @@ pub struct ZoneJob {
     pub value_text: String,
     pub accent: String,
     pub media_id: Option<String>,
+    pub art: Option<Vec<u8>>,
     pub fit: String,
     pub speed: f32,
     pub loop_playback: bool,
@@ -78,7 +79,9 @@ pub struct ZoneJob {
 
 #[derive(Debug, Clone)]
 pub struct StripJob {
-    pub media_id: String,
+    pub media_id: Option<String>,
+    pub art: Option<Vec<u8>>,
+    pub title: Option<String>,
     pub fit: String,
     pub speed: f32,
     pub loop_playback: bool,
@@ -342,18 +345,35 @@ pub fn publish_screens(
             .map(|z| (z.label.clone(), z.value_text.clone(), z.accent.clone()))
             .collect();
         let rendered = if let Some(job) = strip {
-            media.render_fitted(
-                &job.media_id,
-                ts_caps.pixel_width,
-                ts_caps.pixel_height,
-                dev.keys.rotation,
-                if job.fit.is_empty() { "cover" } else { &job.fit },
-                [13, 16, 24],
-                None,
-                if job.speed <= 0.0 { 1.0 } else { job.speed },
-                job.loop_playback,
-            )
-        } else if zones.iter().any(|z| z.media_id.is_some()) {
+            if let Some(media_id) = &job.media_id {
+                media.render_fitted(
+                    media_id,
+                    ts_caps.pixel_width,
+                    ts_caps.pixel_height,
+                    dev.keys.rotation,
+                    if job.fit.is_empty() { "cover" } else { &job.fit },
+                    [13, 16, 24],
+                    None,
+                    if job.speed <= 0.0 { 1.0 } else { job.speed },
+                    job.loop_playback,
+                )
+            } else if let Some(art) = &job.art {
+                crate::media::render_art_strip(
+                    art,
+                    ts_caps.pixel_width,
+                    ts_caps.pixel_height,
+                    dev.keys.rotation,
+                    job.title.as_deref(),
+                )
+                .map(|jpeg| RenderedFrames {
+                    jpegs: vec![jpeg],
+                    delays_ms: vec![100],
+                    loop_playback: false,
+                })
+            } else {
+                None
+            }
+        } else if zones.iter().any(|z| z.media_id.is_some() || z.art.is_some()) {
             let paints: Vec<ZonePaint<'_>> = zones
                 .iter()
                 .map(|z| ZonePaint {
@@ -361,6 +381,8 @@ pub fn publish_screens(
                     value: &z.value_text,
                     accent: &z.accent,
                     media_id: z.media_id.as_deref(),
+                    art: z.art.as_deref(),
+                    style: &z.style,
                     fit: if z.fit.is_empty() { "cover" } else { &z.fit },
                     speed: if z.speed <= 0.0 { 1.0 } else { z.speed },
                     loop_playback: z.loop_playback,
@@ -572,20 +594,40 @@ fn render_touch_window(
 ) -> Option<RenderedFrames> {
     let rotation = dev.keys.rotation;
     if let Some(job) = strip {
-        if let Some(frames) = media.render_strip_window(
-            &job.media_id,
-            strip_width,
-            strip_height,
-            index as u32,
-            count as u32,
-            AKP05E_TOUCH_WINDOW_W,
-            AKP05E_TOUCH_WINDOW_H,
-            rotation,
-            if job.fit.is_empty() { "cover" } else { &job.fit },
-            if job.speed <= 0.0 { 1.0 } else { job.speed },
-            job.loop_playback,
-        ) {
-            return Some(frames);
+        if let Some(media_id) = &job.media_id {
+            if let Some(frames) = media.render_strip_window(
+                media_id,
+                strip_width,
+                strip_height,
+                index as u32,
+                count as u32,
+                AKP05E_TOUCH_WINDOW_W,
+                AKP05E_TOUCH_WINDOW_H,
+                rotation,
+                if job.fit.is_empty() { "cover" } else { &job.fit },
+                if job.speed <= 0.0 { 1.0 } else { job.speed },
+                job.loop_playback,
+            ) {
+                return Some(frames);
+            }
+        } else if let Some(art) = &job.art {
+            if let Some(jpeg) = crate::media::render_art_strip_window(
+                art,
+                strip_width,
+                strip_height,
+                index as u32,
+                count as u32,
+                AKP05E_TOUCH_WINDOW_W,
+                AKP05E_TOUCH_WINDOW_H,
+                rotation,
+                job.title.as_deref(),
+            ) {
+                return Some(RenderedFrames {
+                    jpegs: vec![jpeg],
+                    delays_ms: vec![100],
+                    loop_playback: false,
+                });
+            }
         }
     }
     let zone = zone?;
@@ -602,6 +644,24 @@ fn render_touch_window(
             zone.loop_playback,
         ) {
             return Some(frames);
+        }
+    }
+    if let Some(art) = &zone.art {
+        if let Some(jpeg) = crate::media::render_art_zone(
+            art,
+            AKP05E_TOUCH_WINDOW_W,
+            AKP05E_TOUCH_WINDOW_H,
+            rotation,
+            &zone.style,
+            &zone.label,
+            &zone.value_text,
+            &zone.accent,
+        ) {
+            return Some(RenderedFrames {
+                jpegs: vec![jpeg],
+                delays_ms: vec![100],
+                loop_playback: false,
+            });
         }
     }
     let jpeg = crate::drivers::akp05e_protocol::encode_touch_widget_jpeg(

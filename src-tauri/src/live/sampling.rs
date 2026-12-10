@@ -113,6 +113,9 @@ pub(crate) fn page_face_needs(page: &ProfilePage) -> FaceNeeds {
     for zone in &page.touch_zones {
         note_face_action(&mut needs, zone.display_source());
     }
+    if page.strip_now_playing && page.strip_media.is_none() {
+        needs.media = true;
+    }
     for encoder in &page.encoders {
         note_face_action(&mut needs, &encoder.cw_action);
         note_face_action(&mut needs, &encoder.ccw_action);
@@ -140,14 +143,26 @@ fn read_face(previous: &DeckFaceState, needs_apps: bool, needs_foreground: bool,
     } else {
         (previous.cpu_percent, previous.ram_percent, previous.clock.clone())
     };
-    let media_art = if !face_needs.media {
-        previous.media_art.clone()
+    let (media_art, media_art_data_url) = if !face_needs.media {
+        (previous.media_art.clone(), previous.media_art_data_url.clone())
     } else if previous.media_title == title && !previous.media_art.is_empty() {
-        previous.media_art.clone()
+        let preview = previous
+            .media_art_data_url
+            .clone()
+            .or_else(|| crate::media::art_preview_data_url(&previous.media_art));
+        (previous.media_art.clone(), preview)
     } else if playing.is_some() {
-        crate::actions::read_media_art()
+        let art = crate::actions::read_media_art();
+        let preview = if art.is_empty() {
+            None
+        } else if art == previous.media_art && previous.media_art_data_url.is_some() {
+            previous.media_art_data_url.clone()
+        } else {
+            crate::media::art_preview_data_url(&art)
+        };
+        (art, preview)
     } else {
-        Vec::new()
+        (Vec::new(), None)
     };
     DeckFaceState {
         timers: crate::countdown::snapshot(),
@@ -165,6 +180,7 @@ fn read_face(previous: &DeckFaceState, needs_apps: bool, needs_foreground: bool,
         ram_percent,
         clock,
         media_art,
+        media_art_data_url,
         plugin_keys: crate::plugins::current_faces(),
         latched_keys: Vec::new(),
         latched_profile_id: String::new(),
@@ -360,22 +376,72 @@ fn render_face_frames(dev: &DeviceDescriptor, page: &ProfilePage, face: &DeckFac
         });
     }
     if device_uses_akp05e_face(&dev) && !strip_covers_zones {
+        if page.strip_now_playing && !face.media_art.is_empty() {
+            if let Some(ts_caps) = &dev.touch_strip {
+                let windows = ts_caps.zones.clamp(1, 4) as usize;
+                let title = strip_now_playing_title(face);
+                for i in 0..windows {
+                    if let Some(jpeg) = crate::media::render_art_strip_window(
+                        &face.media_art,
+                        ts_caps.pixel_width,
+                        ts_caps.pixel_height,
+                        i as u32,
+                        windows as u32,
+                        AKP05E_TOUCH_WINDOW_W,
+                        AKP05E_TOUCH_WINDOW_H,
+                        dev.keys.rotation,
+                        title.as_deref(),
+                    ) {
+                        bursts.push(RenderedFaceFrame {
+                            slot: format!("touch-zone-{i}"),
+                            hash_extra: Vec::new(),
+                            jpeg,
+                            image_slot: touch_zone_image_slot(dev, i as u8),
+                        });
+                    }
+                }
+                return bursts;
+            }
+        }
         for zone in &page.touch_zones {
             if zone.media.is_some() {
                 continue;
             }
             let value = styled_zone_value(zone, face);
-            if value == zone.value_text && zone.widget.is_none() && !zone.display_source().starts_with("battery.") {
+            let art = zone_art(zone, face);
+            let is_media_zone = matches!(zone.display_source(), "media.now_playing" | "media.play_pause");
+            if value == zone.value_text
+                && art.is_none()
+                && !is_media_zone
+                && !page.strip_now_playing
+                && zone.widget.is_none()
+                && !zone.display_source().starts_with("battery.")
+            {
                 continue;
             }
-            let jpeg = crate::drivers::akp05e_protocol::encode_touch_widget_jpeg(
-                AKP05E_TOUCH_WINDOW_W,
-                AKP05E_TOUCH_WINDOW_H,
-                &[(zone.label.clone(), value.clone(), zone.accent_color.clone())],
-                dev.keys.rotation,
-                zone.display_style(),
-                zone_level(zone, face),
-            );
+            let jpeg = art
+                .and_then(|bytes| {
+                    crate::media::render_art_zone(
+                        bytes,
+                        AKP05E_TOUCH_WINDOW_W,
+                        AKP05E_TOUCH_WINDOW_H,
+                        dev.keys.rotation,
+                        zone.display_style(),
+                        &zone.label,
+                        &value,
+                        &zone.accent_color,
+                    )
+                })
+                .unwrap_or_else(|| {
+                    crate::drivers::akp05e_protocol::encode_touch_widget_jpeg(
+                        AKP05E_TOUCH_WINDOW_W,
+                        AKP05E_TOUCH_WINDOW_H,
+                        &[(zone.label.clone(), value.clone(), zone.accent_color.clone())],
+                        dev.keys.rotation,
+                        zone.display_style(),
+                        zone_level(zone, face),
+                    )
+                });
             let slot = format!("touch-zone-{}", zone.index);
             bursts.push(RenderedFaceFrame {
                 slot, hash_extra: Vec::new(), jpeg,
@@ -409,5 +475,96 @@ mod widget_render_tests {
         let (_, jobs, _) = plan_screens(&dev, &page, &face);
         assert_eq!(jobs[0].style, "bar");
         assert_eq!(jobs[0].level, Some(73));
+    }
+
+    fn tiny_png() -> Vec<u8> {
+        let mut img = image::RgbaImage::from_pixel(16, 16, image::Rgba([220, 40, 120, 255]));
+        for y in 0..8 {
+            for x in 0..8 {
+                img.put_pixel(x, y, image::Rgba([30, 180, 255, 255]));
+            }
+        }
+        let mut out = std::io::Cursor::new(Vec::new());
+        image::DynamicImage::ImageRgba8(img)
+            .write_to(&mut out, image::ImageFormat::Png)
+            .unwrap();
+        out.into_inner()
+    }
+
+    #[test]
+    fn now_playing_touch_zone_renders_art_in_card_and_cover_styles_and_restores_text_when_stopped() {
+        let dev = builtin_device_catalog().into_iter().find(|d| device_uses_akp05e_face(d)).unwrap();
+        let mut page = db::default_profiles()[0].pages[0].clone();
+        page.keys.clear();
+        page.touch_zones.truncate(1);
+        let zone = &mut page.touch_zones[0];
+        zone.widget = Some(db::TouchWidgetConfig {
+            source: "media.now_playing".into(),
+            param: String::new(),
+            style: "card".into(),
+        });
+        zone.label = "NOW PLAYING".into();
+        zone.value_text = "Unavailable".into();
+
+        let png = tiny_png();
+        let mut face = DeckFaceState::default();
+        face.media_playing = Some(true);
+        face.media_title = "Starlight".into();
+        face.media_art = png.clone();
+
+        let card_frames = render_face_frames(&dev, &page, &face);
+        assert_eq!(card_frames.len(), 1);
+        let (_, card_jobs, _) = plan_screens(&dev, &page, &face);
+        assert_eq!(card_jobs[0].art.as_deref(), Some(png.as_slice()));
+
+        page.touch_zones[0].widget.as_mut().unwrap().style = "cover".into();
+        let cover_frames = render_face_frames(&dev, &page, &face);
+        assert_eq!(cover_frames.len(), 1);
+        assert_ne!(card_frames[0].jpeg, cover_frames[0].jpeg, "cover and card styles must render differently");
+
+        page.touch_zones[0].widget.as_mut().unwrap().style = "minimal".into();
+        let (_, minimal_jobs, _) = plan_screens(&dev, &page, &face);
+        assert!(minimal_jobs[0].art.is_none(), "minimal style stays text-only");
+
+        page.touch_zones[0].widget.as_mut().unwrap().style = "card".into();
+        let stopped_frames = render_face_frames(&dev, &page, &DeckFaceState::default());
+        assert_eq!(stopped_frames.len(), 1, "stopping playback must redraw the zone fallback");
+        assert_ne!(card_frames[0].jpeg, stopped_frames[0].jpeg);
+    }
+
+    #[test]
+    fn strip_now_playing_samples_media_renders_all_windows_and_restores_zones_when_stopped() {
+        let dev = builtin_device_catalog().into_iter().find(|d| device_uses_akp05e_face(d)).unwrap();
+        let mut page = db::default_profiles()[0].pages[0].clone();
+        page.keys.clear();
+        page.strip_media = None;
+        page.strip_now_playing = true;
+        for z in &mut page.touch_zones {
+            z.tap_action_id = "none".into();
+            z.widget = None;
+        }
+        assert!(page_face_needs(&page).media, "strip_now_playing must trigger media sampling");
+
+        let png = tiny_png();
+        let preview = crate::media::art_preview_data_url(&png).unwrap();
+        assert!(preview.starts_with("data:image/jpeg;base64,"));
+
+        let mut face = DeckFaceState::default();
+        face.media_playing = Some(true);
+        face.media_title = "Midnight City".into();
+        face.media_art = png.clone();
+
+        let (_, _, strip_job) = plan_screens(&dev, &page, &face);
+        let strip_job = strip_job.expect("strip_now_playing should plan a StripJob when art is present");
+        assert!(strip_job.media_id.is_none());
+        assert_eq!(strip_job.art.as_deref(), Some(png.as_slice()));
+        assert_eq!(strip_job.title.as_deref(), Some("Midnight City"));
+
+        let playing_frames = render_face_frames(&dev, &page, &face);
+        assert_eq!(playing_frames.len(), 4, "all 4 touch windows should receive sliced album art");
+
+        let stopped_frames = render_face_frames(&dev, &page, &DeckFaceState::default());
+        assert_eq!(stopped_frames.len(), page.touch_zones.len(), "stopping playback must restore zone cards");
+        assert_ne!(playing_frames[0].jpeg, stopped_frames[0].jpeg);
     }
 }

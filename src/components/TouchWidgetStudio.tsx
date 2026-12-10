@@ -29,6 +29,7 @@ export function TouchWidgetStudio({ page, device, selected, face, onSelect, onCh
       <div className="touch-studio-canvas">
         <div className="touch-studio-device"><span>{device.modelName}</span><span>{device.touchStrip?.pixelWidth} × {device.touchStrip?.pixelHeight}</span></div>
         {page.stripMedia && <div className="touch-studio-warning">Full-strip artwork covers these widgets on the device. <button onClick={onStrip}>Manage artwork</button></div>}
+        {!page.stripMedia && page.stripNowPlaying && <div className="touch-studio-warning">Now Playing album art covers the full strip while music is playing. <button onClick={onStrip}>Manage strip</button></div>}
         <div className="touch-studio-hardware">
           <div className="touch-studio-strip" style={{ gridTemplateColumns: `repeat(${zones.length}, minmax(0, 1fr))` }}>
             {zones.map(zone => {

@@ -797,6 +797,7 @@ mod tests {
             value_text: "Live".into(),
             accent: "#22D3EE".into(),
             media_id: None,
+            art: None,
             fit: "cover".into(),
             speed: 1.0,
             loop_playback: false,

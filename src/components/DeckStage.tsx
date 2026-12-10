@@ -220,6 +220,23 @@ export const DeckStage = React.memo(function DeckStage({
                     titleSize={k.titleSize}
                     className="absolute inset-0"
                   />
+                ) : k.actionId === "media.now_playing" && face?.mediaArtDataUrl ? (
+                  <div className="absolute inset-0">
+                    <img src={face.mediaArtDataUrl} alt="" className="w-full h-full object-cover" draggable={false} />
+                    {k.showTitle && (
+                      <span
+                        className={`absolute inset-x-0 bottom-0 px-1.5 py-0.5 truncate text-center font-semibold text-white bg-black/65 backdrop-blur-[1px] ${
+                          k.titleSize === "Small"
+                            ? "text-[9.5px]"
+                            : k.titleSize === "Large"
+                            ? "text-[12px]"
+                            : "text-[10.5px]"
+                        }`}
+                      >
+                        {look.title}
+                      </span>
+                    )}
+                  </div>
                 ) : (
                   <>
                     <div
@@ -283,14 +300,31 @@ export const DeckStage = React.memo(function DeckStage({
             >
               <span className="flex items-center gap-1.5">
                 <ImageIcon size={12} className="shrink-0 opacity-80" />
-                <span>Whole touch strip{activePage.stripMedia ? " · custom image" : ""}</span>
+                <span>
+                  Whole touch strip
+                  {activePage.stripMedia
+                    ? " · custom image"
+                    : activePage.stripNowPlaying
+                    ? " · now playing art"
+                    : ""}
+                </span>
               </span>
               <span className="font-mono text-[10px] text-[var(--text-muted)]">{activeDevice.touchStrip.pixelWidth}×{activeDevice.touchStrip.pixelHeight}</span>
             </button>
             <div
-              className="grid gap-2 bg-[var(--bg-app)] border border-[var(--border-subtle)] rounded-xl p-2"
+              className="relative grid gap-2 bg-[var(--bg-app)] border border-[var(--border-subtle)] rounded-xl p-2 overflow-hidden"
               style={{ gridTemplateColumns: `repeat(${activeDevice.touchStrip.zones}, minmax(0, 1fr))` }}
             >
+              {activePage.stripNowPlaying && !activePage.stripMedia && face?.mediaArtDataUrl && (
+                <div className="pointer-events-none absolute inset-0 z-10">
+                  <img src={face.mediaArtDataUrl} alt="" className="w-full h-full object-cover" draggable={false} />
+                  {face.mediaTitle && (
+                    <div className="absolute inset-x-0 bottom-0 px-3 py-1 bg-black/70 text-[11px] font-semibold text-white text-center truncate">
+                      {face.mediaTitle}
+                    </div>
+                  )}
+                </div>
+              )}
               {activePage.touchZones.slice(0, activeDevice.touchStrip.zones).map((tz) => {
                 const zoneClip = clipFor(tz.media);
                 const zoneSelected = surface === "zone" && surfaceIndex === tz.index;

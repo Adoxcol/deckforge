@@ -86,6 +86,8 @@ interface KeyInspectorProps {
   onApplyKnobLedsToAllPages: () => void;
   knobLedEffect?: KnobLedEffect;
   onKnobLedEffectChange: (effect: KnobLedEffect) => void;
+  stripNowPlaying?: boolean;
+  onStripNowPlayingChange?: (enabled: boolean) => void;
   updateSelectedKey: (patch: Partial<KeyConfig>) => void;
   updateSelectedZone: (index: number, patch: Partial<TouchZoneConfig>) => void;
   useSampleAnimation: (target: ScreenTarget, index: number) => Promise<void>;
@@ -131,6 +133,8 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
   onApplyKnobLedsToAllPages,
   knobLedEffect = "static",
   onKnobLedEffectChange,
+  stripNowPlaying = false,
+  onStripNowPlayingChange,
   updateSelectedKey,
   updateSelectedZone,
   useSampleAnimation,
@@ -219,6 +223,8 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
                 iconSize={26}
                 className="absolute inset-0"
               />
+            ) : activeKey.actionId === "media.now_playing" && face?.mediaArtDataUrl ? (
+              <img src={face.mediaArtDataUrl} alt="" className="w-full h-full object-cover" draggable={false} />
             ) : (
               <DeckIcon
                 name={liveKeyLook(activeKey.actionId, activeKey.title, activeKey.iconName, activeKey.media ? null : face, activeKey.actionParam).icon}
@@ -335,9 +341,27 @@ export const KeyInspector: React.FC<KeyInspectorProps> = ({
         />}
 
         {surface === "strip" && (
-          <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
-            A full-strip image covers all zones. Leave it empty to keep the zone cards, and upload a GIF on an individual zone if only that part should animate.
-          </p>
+          <div className="flex flex-col gap-2.5">
+            {onStripNowPlayingChange && (
+              <div className="p-2.5 rounded-lg bg-[var(--bg-panel)] border border-[var(--border-subtle)] df-card-surface flex items-center justify-between gap-2.5">
+                <div className="min-w-0">
+                  <div className="text-[11.5px] font-semibold text-[var(--text-primary)]">Now Playing backdrop</div>
+                  <p className="text-[10.5px] leading-snug text-[var(--text-secondary)] mt-0.5">
+                    Span live album art and song title across the full strip while music plays. Falls back to zone cards when stopped.
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={stripNowPlaying}
+                  onChange={() => onStripNowPlayingChange(!stripNowPlaying)}
+                  ariaLabel="Now Playing album art backdrop"
+                  size="sm"
+                />
+              </div>
+            )}
+            <p className="text-[11px] leading-relaxed text-[var(--text-secondary)]">
+              A custom full-strip image covers all zones and takes priority over Now Playing backdrop. Leave both off to keep individual zone widgets.
+            </p>
+          </div>
         )}
 
         {surface === "encoder" && activeEncoder && (() => {

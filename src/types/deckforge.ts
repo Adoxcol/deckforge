@@ -99,7 +99,7 @@ export interface KeyConfig {
 export interface TouchWidgetConfig {
   source: string;
   param?: string;
-  style: "card" | "minimal" | "bar";
+  style: "card" | "minimal" | "bar" | "cover";
 }
 
 export interface TouchZoneConfig {
@@ -138,6 +138,7 @@ export interface ProfilePage {
   touchZones: TouchZoneConfig[];
   encoders: EncoderConfig[];
   stripMedia?: ScreenMediaConfig | null;
+  stripNowPlaying?: boolean;
   knobLedEffect?: KnobLedEffect;
 }
 
@@ -282,6 +283,7 @@ export interface DeckFaceState {
   foregroundAudioExe?: string | null;
   mediaPlaying: boolean | null;
   mediaTitle: string;
+  mediaArtDataUrl?: string | null;
   micMuted: boolean | null;
   speakerMuted: boolean | null;
   volumePercent: number | null;
