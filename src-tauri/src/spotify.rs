@@ -53,6 +53,8 @@ struct SpotifyTokens {
 struct QueueCache {
     last_track_key: String,
     last_fetch_ms: u64,
+    in_flight: bool,
+    generation: u64,
     tracks: Vec<QueueTrack>,
     art_by_url: HashMap<String, (Vec<u8>, Option<String>)>,
 }
@@ -153,6 +155,7 @@ pub fn disconnect() -> Result<SpotifyStatus, String> {
         cache.tracks.clear();
         cache.last_fetch_ms = 0;
         cache.last_track_key.clear();
+        cache.generation = cache.generation.wrapping_add(1);
     }
     Ok(SpotifyStatus {
         connected: false,
@@ -340,6 +343,8 @@ pub async fn connect(client_id: String) -> Result<SpotifyStatus, String> {
     }
     if let Ok(mut cache) = queue_cache().lock() {
         cache.last_fetch_ms = 0;
+        cache.tracks.clear();
+        cache.generation = cache.generation.wrapping_add(1);
     }
 
     Ok(SpotifyStatus {
@@ -497,28 +502,38 @@ async fn ensure_access_token(client: &reqwest::Client) -> Option<String> {
     Some(data.access_token)
 }
 
-/// Returns up to 3 upcoming Spotify queue tracks, polling at most every 15s or on track change.
+/// Returns cached tracks immediately; network refreshes never block live face sampling.
 pub fn fetch_queue_cached(current_track_key: &str) -> Vec<QueueTrack> {
     if !is_connected() {
         return Vec::new();
     }
     let now = now_ms();
-    {
-        let cache = queue_cache().lock().unwrap_or_else(|e| e.into_inner());
-        let fresh = now.saturating_sub(cache.last_fetch_ms) < QUEUE_POLL_INTERVAL_MS;
-        if fresh && cache.last_track_key == current_track_key {
-            return cache.tracks.clone();
+    let (tracks, refresh) = {
+        let mut cache = queue_cache().lock().unwrap_or_else(|e| e.into_inner());
+        if cache.last_track_key != current_track_key {
+            cache.last_track_key = current_track_key.to_string();
+            cache.last_fetch_ms = 0;
+            cache.tracks.clear();
+            cache.generation = cache.generation.wrapping_add(1);
         }
+        let refresh = if !cache.in_flight && now.saturating_sub(cache.last_fetch_ms) >= QUEUE_POLL_INTERVAL_MS {
+            cache.in_flight = true;
+            cache.last_fetch_ms = now;
+            Some(cache.generation)
+        } else { None };
+        (cache.tracks.clone(), refresh)
+    };
+    if let Some(generation) = refresh {
+        tauri::async_runtime::spawn(async move {
+            let fetched = fetch_queue_live().await;
+            let mut cache = queue_cache().lock().unwrap_or_else(|e| e.into_inner());
+            cache.in_flight = false;
+            if cache.generation == generation {
+                if let Some(tracks) = fetched { cache.tracks = tracks; }
+            }
+        });
     }
-
-    let fetched = tauri::async_runtime::block_on(async { fetch_queue_live().await });
-    let mut cache = queue_cache().lock().unwrap_or_else(|e| e.into_inner());
-    cache.last_fetch_ms = now;
-    cache.last_track_key = current_track_key.to_string();
-    if let Some(tracks) = fetched {
-        cache.tracks = tracks;
-    }
-    cache.tracks.clone()
+    tracks
 }
 
 async fn fetch_queue_live() -> Option<Vec<QueueTrack>> {
