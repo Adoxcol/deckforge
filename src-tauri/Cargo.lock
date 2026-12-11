@@ -653,7 +653,7 @@ dependencies = [
 
 [[package]]
 name = "deckforge"
-version = "0.5.12"
+version = "0.5.13"
 dependencies = [
  "base64 0.22.1",
  "gif",
