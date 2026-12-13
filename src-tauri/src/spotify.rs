@@ -39,7 +39,7 @@ pub struct SpotifyStatus {
     pub redirect_uri: String,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 struct SpotifyTokens {
     client_id: String,
@@ -462,6 +462,12 @@ pub(crate) fn parse_queue_json(raw: &str) -> Vec<(String, String, Option<String>
     out
 }
 
+fn replace_if_current(slot: &mut Option<SpotifyTokens>, previous: &SpotifyTokens, updated: SpotifyTokens) -> bool {
+    if slot.as_ref() != Some(previous) { return false; }
+    *slot = Some(updated);
+    true
+}
+
 async fn ensure_access_token(client: &reqwest::Client) -> Option<String> {
     let current = {
         let guard = token_slot().lock().unwrap_or_else(|e| e.into_inner());
@@ -489,17 +495,19 @@ async fn ensure_access_token(client: &reqwest::Client) -> Option<String> {
     }
     let data: TokenResponse = resp.json().await.ok()?;
     let updated = SpotifyTokens {
-        client_id: current.client_id,
+        client_id: current.client_id.clone(),
         access_token: data.access_token.clone(),
-        refresh_token: data.refresh_token.filter(|s| !s.is_empty()).unwrap_or(current.refresh_token),
+        refresh_token: data.refresh_token.filter(|s| !s.is_empty()).unwrap_or_else(|| current.refresh_token.clone()),
         expires_at_ms: now_ms().saturating_add(data.expires_in.saturating_sub(60) * 1000),
-        display_name: current.display_name,
+        display_name: current.display_name.clone(),
     };
     if let Ok(mut guard) = token_slot().lock() {
-        *guard = Some(updated.clone());
+        // Disconnect or a new login may have happened during the network request.
+        if !replace_if_current(&mut guard, &current, updated.clone()) { return None; }
         let _ = persist_tokens(&Some(updated));
+        return Some(data.access_token);
     }
-    Some(data.access_token)
+    None
 }
 
 /// Returns cached tracks immediately; network refreshes never block live face sampling.
@@ -611,6 +619,18 @@ pub fn disconnect_spotify() -> Result<SpotifyStatus, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn late_refresh_cannot_restore_a_disconnected_or_replaced_login() {
+        let old = SpotifyTokens { client_id: "old".into(), refresh_token: "secret".into(), ..Default::default() };
+        let fresh = SpotifyTokens { client_id: "new".into(), refresh_token: "different".into(), ..Default::default() };
+        let mut disconnected = Some(SpotifyTokens { client_id: "old".into(), ..Default::default() });
+        assert!(!replace_if_current(&mut disconnected, &old, fresh.clone()));
+        assert_eq!(disconnected.as_ref().unwrap().refresh_token, "");
+        let mut replaced = Some(fresh.clone());
+        assert!(!replace_if_current(&mut replaced, &old, old.clone()));
+        assert_eq!(replaced, Some(fresh));
+    }
 
     #[test]
     fn pkce_challenge_matches_rfc7636_vector() {
